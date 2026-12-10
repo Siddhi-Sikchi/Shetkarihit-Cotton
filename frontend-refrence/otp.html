@@ -1,0 +1,152 @@
+<!DOCTYPE html><html data-screen="mobile_otp_verification" lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta content="mobile_stack" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Noto+Sans:wght@100..900&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100%;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-secondary-fixed": "#261900", "secondary-fixed": "#ffdea1", "tertiary-container": "#235d29", "surface-bright": "#f3fcef", "on-background": "#161d16", "on-error-container": "#93000a", "primary": "#054425", "inverse-on-surface": "#eaf3e7", "secondary": "#7a5900", "on-tertiary-fixed": "#002105", "outline": "#717971", "inverse-surface": "#2a322a", "surface-container-highest": "#dce5d9", "inverse-primary": "#99d4a9", "secondary-container": "#fdca5d", "surface": "#f3fcef", "error": "#ba1a1a", "surface-container": "#e8f0e4", "on-secondary": "#ffffff", "background": "#f3fcef", "on-secondary-fixed-variant": "#5c4200", "surface-tint": "#326946", "outline-variant": "#c0c9bf", "on-tertiary": "#ffffff", "surface-container-lowest": "#ffffff", "primary-fixed-dim": "#99d4a9", "secondary-fixed-dim": "#f1bf53", "on-primary-container": "#97d2a7", "on-primary-fixed": "#00210e", "surface-container-low": "#edf6e9", "primary-fixed": "#b4f0c4", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#16521f", "on-error": "#ffffff", "tertiary": "#044513", "on-secondary-container": "#745400", "on-primary": "#ffffff", "tertiary-fixed": "#b2f2ae", "tertiary-fixed-dim": "#97d694", "surface-variant": "#dce5d9", "on-tertiary-container": "#95d492", "on-surface": "#161d16", "surface-dim": "#d4ddd0", "on-surface-variant": "#414941", "on-primary-fixed-variant": "#175130", "surface-container-high": "#e2ebde", "primary-container": "#245c3a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-lg": "3rem", "space-xl": "2.5rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "gutter-md": "1.5rem", "gutter": "1rem", "gutter-lg": "2rem", "margin-md": "2rem", "space-md": "1rem", "margin": "1rem", "space-xs": "0.25rem" }, "fontFamily": { "headline-md": ["Inter"], "body-lg": ["Noto Sans"], "label-sm": ["Inter"], "body-md": ["Noto Sans"], "display-lg": ["Inter"], "headline-lg-mobile": ["Inter"], "body-sm": ["Noto Sans"], "display-lg-mobile": ["Inter"], "label-lg": ["Inter"], "headline-sm": ["Inter"], "headline-lg": ["Inter"], "label-md": ["Inter"] }, "fontSize": { "headline-md": ["1.5rem", {"lineHeight": "2rem", "fontWeight": "600"}], "body-lg": ["1.125rem", {"lineHeight": "1.75rem", "fontWeight": "400"}], "label-sm": ["0.75rem", {"lineHeight": "1rem", "fontWeight": "500"}], "body-md": ["1rem", {"lineHeight": "1.6rem", "fontWeight": "400"}], "display-lg": ["3rem", {"lineHeight": "3.5rem", "letterSpacing": "-0.02em", "fontWeight": "700"}], "headline-lg-mobile": ["1.5rem", {"lineHeight": "2rem", "fontWeight": "600"}], "body-sm": ["0.875rem", {"lineHeight": "1.4rem", "fontWeight": "400"}], "display-lg-mobile": ["2rem", {"lineHeight": "2.5rem", "letterSpacing": "-0.01em", "fontWeight": "700"}], "label-lg": ["1rem", {"lineHeight": "1.5rem", "fontWeight": "600"}], "headline-sm": ["1.25rem", {"lineHeight": "1.75rem", "fontWeight": "600"}], "headline-lg": ["2rem", {"lineHeight": "2.5rem", "letterSpacing": "-0.01em", "fontWeight": "600"}], "label-md": ["0.875rem", {"lineHeight": "1.25rem", "fontWeight": "500"}] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script></head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen overflow-y-auto" data-mode="connect"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-20 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><div class="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary shadow-sm flex-shrink-0"><span class="material-symbols-outlined text-[24px]">agriculture</span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-primary font-bold leading-tight tracking-tight">शेतकरी हित</span><div class="flex items-center bg-surface-container-low rounded-full p-0.5 border border-outline-variant/40"></div></div><span class="font-label-sm text-[11px] text-on-surface-variant leading-tight">महाराष्ट्र शासन डिजिटल कृषी सेवा</span></div></div></div></header><main class="flex flex-col relative w-full pt-20 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full px-gutter pb-margin-lg space-y-space-md">
+<!-- Brand Icon and Welcome Header -->
+<div class="flex flex-col items-center text-center pt-space-sm pb-space-xs">
+
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm mb-space-xs shadow-sm"><span class="material-symbols-outlined text-[15px] text-tertiary-container" style="font-variation-settings: 'FILL' 1;">verified</span><span class="font-medium">महाराष्ट्र शासन कृषी विभाग</span><span class="text-outline-variant">•</span><span>सुरक्षित शेतकरी नोंदणी</span></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">मोबाईल क्रमांक पडताळणी</h2>
+
+</div>
+<!-- Main Card Container -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col space-y-space-md">
+<!-- Masked Mobile Pill & Edit Action -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed shrink-0">
+<span class="material-symbols-outlined text-[20px]">phone_iphone</span>
+</div>
+<div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">ओटीपी पाठवला आहे</span><span class="font-headline-sm text-headline-sm text-on-surface tracking-wide truncate">+९१ ९८७६५ ४३४१२</span></div>
+</div>
+<button class="flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high transition-colors font-label-sm text-label-sm shrink-0 min-h-[44px]" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+<span>बदला</span>
+</button>
+</div>
+<!-- OTP Input Instruction -->
+<div class="text-center space-y-1">
+<p class="font-body-sm text-body-sm text-on-surface">आम्ही पाठवलेला <strong class="font-label-lg text-label-lg text-primary">६ अंकी संकेतशब्द (ओटीपी)</strong> खाली भरा.</p>
+
+</div>
+<!-- 6-Digit OTP Boxes -->
+<div class="flex justify-between items-center gap-1.5 sm:gap-2">
+<input aria-label="अंक १" class="w-12 h-14 text-center font-headline-md text-headline-md font-bold rounded-lg bg-surface text-on-surface shadow-inner focus:outline-none focus:bg-surface-bright focus:text-primary transition-all otp-digit" inputmode="numeric" maxlength="1" type="text" value="5">
+<input aria-label="अंक २" class="w-12 h-14 text-center font-headline-md text-headline-md font-bold rounded-lg bg-surface text-on-surface shadow-inner focus:outline-none focus:bg-surface-bright focus:text-primary transition-all otp-digit" inputmode="numeric" maxlength="1" type="text" value="8">
+<input aria-label="अंक ३" class="w-12 h-14 text-center font-headline-md text-headline-md font-bold rounded-lg bg-surface text-on-surface shadow-inner focus:outline-none focus:bg-surface-bright focus:text-primary transition-all otp-digit" inputmode="numeric" maxlength="1" type="text" value="2">
+<input aria-label="अंक ४" class="w-12 h-14 text-center font-headline-md text-headline-md rounded-lg bg-surface-container-high text-on-surface shadow-inner focus:outline-none focus:bg-surface-bright focus:text-primary transition-all otp-digit" inputmode="numeric" maxlength="1" placeholder="•" type="text">
+<input aria-label="अंक ५" class="w-12 h-14 text-center font-headline-md text-headline-md rounded-lg bg-surface-container-high text-on-surface shadow-inner focus:outline-none focus:bg-surface-bright focus:text-primary transition-all otp-digit" inputmode="numeric" maxlength="1" placeholder="•" type="text">
+<input aria-label="अंक ६" class="w-12 h-14 text-center font-headline-md text-headline-md rounded-lg bg-surface-container-high text-on-surface shadow-inner focus:outline-none focus:bg-surface-bright focus:text-primary transition-all otp-digit" inputmode="numeric" maxlength="1" placeholder="•" type="text">
+</div>
+<!-- Resend Timer & Action -->
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2">
+<div class="relative w-7 h-7 flex items-center justify-center">
+<svg class="w-7 h-7 -rotate-90" viewBox="0 0 36 36">
+<path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#c0c9bf" stroke-width="3"></path>
+<path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" id="timer-arc" stroke="#054425" stroke-dasharray="65, 100" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<span class="material-symbols-outlined text-[13px] text-primary absolute">timer</span>
+</div>
+<div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface-variant">पुन्हा पाठवा (ओटीपी)</span><span class="font-label-md text-label-md text-primary font-semibold" id="countdown-display">००:३९ सेकंदात</span></div>
+</div>
+<button class="px-3 py-2 rounded-lg bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm flex items-center gap-1 cursor-pointer shadow-sm" id="resend-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+<span>पुन्हा पाठवा</span>
+</button>
+</div>
+<!-- Primary Verification Action Button -->
+<button class="w-full min-h-[52px] py-3.5 px-4 rounded-lg bg-primary-container text-on-primary hover:bg-primary shadow-md active:scale-[0.99] transition-transform flex items-center justify-center gap-2 font-label-lg text-label-lg" type="button">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span>पडताळणी करा आणि पुढे जा</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+<!-- Alternative Delivery Assistance Options -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-sm p-space-md space-y-3">
+<div class="flex items-center gap-2">
+<div class="w-2.5 h-2.5 rounded-full bg-secondary-container"></div>
+<h3 class="font-label-lg text-label-lg text-on-surface">ओटीपी आला नाही का?</h3>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<button class="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 min-h-[52px] text-left" type="button"><div class="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">call</span></div><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">फोन कॉलने मिळवा</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">ध्वनी संदेशाद्वारे</span></div></button>
+<button class="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 min-h-[52px] text-left" type="button"><div class="w-8 h-8 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">chat</span></div><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">व्हॉट्सअ‍ॅपवर पाठवा</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">थेट संदेशाद्वारे</span></div></button>
+</div>
+</div>
+<!-- Trust, Reassurance & Agronomic Guarantee Banner -->
+<div class="w-full p-3 rounded-xl bg-surface-container-low flex items-center justify-between gap-3 shadow-inner">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+</div>
+<div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm text-on-surface font-medium truncate">महाराष्ट्र शासन कृषी विभाग मान्यताप्राप्त</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">१००% सुरक्षित शेतकरी डेटा हमी</span></div>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0">verified</span>
+</div>
+<!-- Dialpad Simulation for Tactile Feedback on Mobile Fields -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-sm shadow-sm">
+
+
+</div>
+</div>
+<script>
+  (function() {
+    let timeLeft = 42;
+    const totalTime = 60;
+    const countdownEl = document.getElementById('countdown-display');
+    const timerArc = document.getElementById('timer-arc');
+    const resendBtn = document.getElementById('resend-btn');
+
+    const toMarathiNums = (n) => {
+      const marathiDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+      return n.toString().padStart(2, '0').split('').map(d => marathiDigits[parseInt(d, 10)]).join('');
+    };
+
+    const interval = setInterval(() => {
+      if (timeLeft > 0) {
+        timeLeft--;
+        if (countdownEl) {
+          countdownEl.textContent = '००:' + toMarathiNums(timeLeft) + ' सेकंदात';
+        }
+        if (timerArc) {
+          const dashVal = Math.round((timeLeft / totalTime) * 100);
+          timerArc.setAttribute('stroke-dasharray', dashVal + ', 100');
+        }
+      } else {
+        clearInterval(interval);
+        if (countdownEl) {
+          countdownEl.textContent = 'तयार आहे';
+        }
+        if (resendBtn) {
+          resendBtn.removeAttribute('disabled');
+          resendBtn.className = 'px-3 py-2 rounded-lg bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm flex items-center gap-1 cursor-pointer shadow-sm';
+        }
+      }
+    }, 1000);
+
+    const inputs = document.querySelectorAll('.otp-digit');
+    inputs.forEach((input, index) => {
+      input.addEventListener('keyup', (e) => {
+        if (e.key >= '0' && e.key <= '9') {
+          if (index < inputs.length - 1) {
+            inputs[index + 1].focus();
+          }
+        } else if (e.key === 'Backspace') {
+          if (index > 0 && !input.value) {
+            inputs[index - 1].focus();
+          }
+        }
+      });
+    });
+  })();
+</script></main><footer class="w-full bg-surface-container-low py-3 px-gutter text-center border-t-0"><p class="font-label-sm text-label-sm text-on-surface-variant flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[16px] text-tertiary-container">verified_user</span>महाराष्ट्र शासन कृषी विभाग मान्यताप्राप्त • १००% सुरक्षित शेतकरी डेटा हमी</p></footer>
+
+
+
+
+
+</body></html>

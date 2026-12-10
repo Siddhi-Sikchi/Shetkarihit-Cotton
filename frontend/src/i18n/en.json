@@ -1,6 +1,7 @@
 {
   "app": {
     "name": "ShetkariHit",
+    "welcomeTo": "Welcome to",
     "tagline": "Better prices. Right schemes."
   },
   "nav": {
@@ -9,7 +10,8 @@
     "schemes": "Schemes",
     "account": "Account",
     "home": "Home",
-    "prices": "Prices"
+    "prices": "Prices",
+    "priceAgent": "Price Agent"
   },
   "common": {
     "next": "Next",

@@ -48,16 +48,6 @@ export default function Home() {
 
   return (
     <div className="page-shell dashboard-page">
-      <div style={{
-        background: '#16a34a',
-        color: 'white',
-        textAlign: 'center',
-        padding: '12px',
-        borderRadius: '10px',
-        marginBottom: '16px',
-      }}>
-        🚀 CI/CD Deployment Test - Latest Update!
-      </div>
       <header className="dashboard-topbar">
         <div>
           <p className="eyebrow">ShetkariHit</p>
@@ -77,21 +67,21 @@ export default function Home() {
           <h2>Make a better cotton selling decision</h2>
           <span>Check the estimate, its price range and data freshness before you choose a market.</span>
         </div>
-        <button onClick={() => navigate('/prices')}style={{backgroundColor: '#16a34a',}}>Open forecast <ArrowIcon /></button>
+        <button onClick={() => navigate('/price-agent')}>Ask Price Agent <ArrowIcon /></button>
       </section>
 
       <div className="dashboard-section-title">
         <div><p>Price intelligence</p><h2>Your crops</h2></div>
-        <button onClick={() => navigate('/prices')}>View all</button>
+        <button onClick={() => navigate('/price-agent')}>Ask agent</button>
       </div>
 
       <div className="crop-overview-grid">
-        <button className="crop-overview cotton-card" onClick={() => navigate('/prices')}>
+        <button className="crop-overview cotton-card" onClick={() => navigate('/price-agent')}>
           <div className="outline-icon"><CottonIcon /></div>
           <div><strong>Cotton</strong><span>Forecast available</span></div>
           <ArrowIcon />
         </button>
-        <button className="crop-overview soybean-card" onClick={() => navigate('/prices')}>
+        <button className="crop-overview soybean-card" onClick={() => navigate('/price-agent')}>
           <div className="outline-icon"><BeanIcon /></div>
           <div><strong>Soybean</strong><span>Coming soon</span></div>
           <ArrowIcon />
@@ -99,7 +89,7 @@ export default function Home() {
       </div>
 
       {loading ? <div className="dashboard-forecast loading-card" /> : prediction ? (
-        <section className="dashboard-forecast" onClick={() => navigate('/prices')}>
+        <section className="dashboard-forecast" onClick={() => navigate('/price-agent')}>
           <div className="dashboard-forecast-top">
             <div>
               <p>7-day cotton estimate</p>
@@ -119,8 +109,8 @@ export default function Home() {
       ) : (
         <section className="dashboard-unavailable">
           <strong>Choose a market to start</strong>
-          <p>Open Prices and select a market with recent verified observations.</p>
-          <button onClick={() => navigate('/prices')}>Select market</button>
+          <p>Ask Price Agent about a district to see the latest available observation.</p>
+          <button onClick={() => navigate('/price-agent')}>Ask Price Agent</button>
         </section>
       )}
 

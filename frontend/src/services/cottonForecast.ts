@@ -10,6 +10,19 @@ export interface CottonSeries {
   observations: number;
 }
 
+export interface CottonMarketPrice extends CottonSeries {
+  modalPrice: number;
+}
+
+/** Last verified observation for each market and variety in the bundled data. */
+export async function latestCottonPrices(): Promise<CottonMarketPrice[]> {
+  const runtime = await loadCottonRuntime();
+  return runtime.series.map((series) => {
+    const rows = runtime.groups.get(seriesKey(series))!;
+    return { ...series, modalPrice: rows[rows.length - 1].modal_price };
+  });
+}
+
 export interface CottonPrediction {
   horizon_days: number;
   target_date: string;
