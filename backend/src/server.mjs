@@ -2,6 +2,8 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { Pool } from 'pg';
 import { answerPrice, isPriceQuestion } from './price-advisor.mjs';
+import { listMaharashtraLocations } from './locations.mjs';
+import { isCottonCrop, parseExpense } from './expense-ledger.mjs';
 import { askGemini } from './gemini-advisor.mjs';
 import { createJwt, readJwt, sessionCookie } from './jwt.mjs';
 
@@ -165,38 +167,69 @@ async function handle(req, res) {
     return json(res, 200, { signedOut: true });
   }
   const user = await account(req);
+  if (url.pathname === '/api/advisor' && req.method === 'DELETE') {
+    const chatId = url.searchParams.get('chatId');
+    if (chatId !== 'legacy' && !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(chatId || '')) throw fail(400, 'Invalid chat');
+    const deleted = chatId === 'legacy'
+      ? await db.query('delete from public.advisor_messages where account_id=$1 and chat_id is null', [user.id])
+      : await db.query('delete from public.advisor_messages where account_id=$1 and chat_id=$2', [user.id, chatId]);
+    if (!deleted.rowCount) throw fail(404, 'Chat not found');
+    return json(res, 200, { deleted: true });
+  }
   if (url.pathname === '/api/advisor' && req.method === 'GET') {
-    const [messages, remaining] = await Promise.all([
-      db.query('select role,text,source,created_at from public.advisor_messages where account_id=$1 order by created_at desc limit 40', [user.id]),
+    const [chatRows, remaining] = await Promise.all([
+      db.query(`select coalesce(chat_id::text,'legacy') as id,
+        (array_agg(text order by created_at, id) filter (where role='user'))[1] as title,
+        max(created_at) as updated_at from public.advisor_messages where account_id=$1
+        group by chat_id order by max(created_at) desc limit 50`, [user.id]),
       advisorRemaining(user.id),
     ]);
-    return json(res, 200, { messages: messages.rows.reverse(), remaining, limit: 10, geminiAvailable: Boolean(process.env.GEMINI_API_KEY) });
+    const chats = chatRows.rows;
+    const requested = url.searchParams.get('chatId');
+    const chatId = requested === 'new' ? null : requested || chats[0]?.id || null;
+    if (chatId && !chats.some(chat => chat.id === chatId)) throw fail(404, 'Chat not found');
+    const messages = chatId === 'legacy'
+      ? await db.query('select role,text,source,created_at from public.advisor_messages where account_id=$1 and chat_id is null order by created_at desc limit 100', [user.id])
+      : chatId ? await db.query('select role,text,source,created_at from public.advisor_messages where account_id=$1 and chat_id=$2 order by created_at desc limit 100', [user.id, chatId]) : { rows: [] };
+    return json(res, 200, { chats, chatId, messages: messages.rows.reverse(), remaining, limit: 10, geminiAvailable: Boolean(process.env.GEMINI_API_KEY) });
   }
   if (url.pathname === '/api/advisor' && req.method === 'POST') {
-    const { question } = await body(req);
+    const { question, category, chatId: requestedChatId } = await body(req);
     if (typeof question !== 'string' || !question.trim() || question.trim().length > 1200) throw fail(400, 'Enter a question of up to 1200 characters.');
-    const promptId = await reserveAdvisorPrompt(user.id);
+    if (category !== undefined && !['price', 'other'].includes(category)) throw fail(400, 'Select a question type.');
+    const kind = category || (isPriceQuestion(question) ? 'price' : 'other');
+    const chatId = requestedChatId === 'legacy' ? null : requestedChatId || crypto.randomUUID();
+    if (requestedChatId && requestedChatId !== 'legacy') {
+      if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestedChatId)) throw fail(400, 'Invalid chat');
+      const owned = await db.query('select 1 from public.advisor_messages where account_id=$1 and chat_id=$2 limit 1', [user.id, requestedChatId]);
+      if (!owned.rowCount) throw fail(404, 'Chat not found');
+    }
+    if (requestedChatId === 'legacy') {
+      const owned = await db.query('select 1 from public.advisor_messages where account_id=$1 and chat_id is null limit 1', [user.id]);
+      if (!owned.rowCount) throw fail(404, 'Chat not found');
+    }
+    const promptId = kind === 'other' ? await reserveAdvisorPrompt(user.id) : null;
     try {
       const profile = await db.query('select district,taluka,village from public.profiles where id=$1', [user.id]);
       const context = profile.rows[0] || {};
-      const past = await db.query('select role,text from public.advisor_messages where account_id=$1 order by created_at desc limit 6', [user.id]);
-      const answer = isPriceQuestion(question)
-        ? answerPrice(question, context.district)
-        : await askGemini({ question: question.trim(), history: past.rows.reverse(), profile: context });
-      await db.query('insert into public.advisor_messages(account_id,role,text,source) values($1,$2,$3,$4),($1,$5,$6,$7)',
-        [user.id, 'user', question.trim(), 'farmer', 'model', answer.text, answer.source]);
-      return json(res, 200, { answer, remaining: await advisorRemaining(user.id), limit: 10 });
-    } catch (error) { await db.query('delete from public.advisor_prompts where id=$1', [promptId]).catch(() => {}); throw error; }
+      const past = chatId === null
+        ? await db.query('select role,text from public.advisor_messages where account_id=$1 and chat_id is null order by created_at desc limit 6', [user.id])
+        : await db.query('select role,text from public.advisor_messages where account_id=$1 and chat_id=$2 order by created_at desc limit 6', [user.id, chatId]);
+      const history = past.rows.reverse();
+      const answer = kind === 'price'
+        ? answerPrice(question, context.district, history)
+        : await askGemini({ question: question.trim(), history, profile: context });
+      await db.query('insert into public.advisor_messages(account_id,chat_id,role,text,source) values($1,$2,$3,$4,$5),($1,$2,$6,$7,$8)',
+        [user.id, chatId, 'user', question.trim(), 'farmer', 'model', answer.text, answer.source]);
+      return json(res, 200, { answer, chatId: chatId || 'legacy', remaining: await advisorRemaining(user.id), limit: 10 });
+    } catch (error) { if (promptId) await db.query('delete from public.advisor_prompts where id=$1', [promptId]).catch(() => {}); throw error; }
   }
   if (url.pathname === '/api/locations' && req.method === 'GET') {
     const level = url.searchParams.get('level');
     if (!['DISTRICT', 'SUBDISTRICT', 'VILLAGE'].includes(level)) throw fail(400, 'Invalid location level');
     const parent = url.searchParams.get('parent');
     if (level !== 'DISTRICT' && !/^\d+$/.test(parent || '')) throw fail(400, 'Invalid parent location');
-    const rows = level === 'DISTRICT'
-      ? await db.query(`select lgd_code,name,name_local from public.locations where level='DISTRICT' and state_code=27 order by name`)
-      : await db.query(`select lgd_code,name,name_local from public.locations where level=$1 and parent_code=$2 order by name limit 1000`, [level, Number(parent)]);
-    return json(res, 200, rows.rows);
+    return json(res, 200, listMaharashtraLocations(level, Number(parent)));
   }
   if (url.pathname === '/api/me' && req.method === 'GET') {
     const [profile, farms] = await Promise.all([
@@ -207,22 +240,51 @@ async function handle(req, res) {
     const plots = farm ? (await db.query(`select p.*, c.crop_name,c.variety,c.actual_sowing_date from public.farm_plots p left join lateral
       (select crop_name,variety,actual_sowing_date from public.crop_cycles where plot_id=p.id and is_active=true order by created_at desc limit 1) c on true
       where p.farm_id=$1 and p.is_active=true order by p.plot_number`, [farm.id])).rows : [];
-    return json(res, 200, { user, profile: profile.rows[0] || null, farm, plots });
+    const expenses = farm ? (await db.query(`select e.id,e.expense_category as category,e.amount::float8 as amount,to_char(e.expense_date,'YYYY-MM-DD') as date,e.description,
+      p.id as plot_id,p.plot_name,c.crop_name from public.crop_expenses e join public.crop_cycles c on c.id=e.crop_cycle_id
+      join public.farm_plots p on p.id=c.plot_id where p.farm_id=$1 order by e.expense_date desc,e.created_at desc`, [farm.id])).rows.filter(row => isCottonCrop(row.crop_name)) : [];
+    return json(res, 200, { user, profile: profile.rows[0] || null, farm, plots, expenses });
+  }
+  if (url.pathname === '/api/expenses' && req.method === 'POST') {
+    const data = await body(req);
+    const expense = parseExpense(data);
+    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(data.plotId || '')) throw fail(400, 'Select a cotton plot');
+    const cycle = await db.query(`select c.id,c.crop_name from public.crop_cycles c join public.farm_plots p on p.id=c.plot_id
+      join public.farms f on f.id=p.farm_id where f.farmer_id=$1 and f.is_active=true and p.id=$2 and p.is_active=true and c.is_active=true
+      order by c.created_at desc limit 1`, [user.id, data.plotId]);
+    if (!cycle.rowCount || !isCottonCrop(cycle.rows[0].crop_name)) throw fail(400, 'Select an active cotton plot');
+    const saved = await db.query(`insert into public.crop_expenses(crop_cycle_id,expense_category,amount,expense_date,description)
+      values($1,$2,$3,$4,$5) returning id`, [cycle.rows[0].id, expense.category, expense.amount, expense.date, expense.description]);
+    return json(res, 200, { id: saved.rows[0].id });
+  }
+  if (url.pathname.startsWith('/api/expenses/') && req.method === 'PUT') {
+    const id = url.pathname.slice('/api/expenses/'.length);
+    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id)) throw fail(400, 'Invalid expense');
+    const expense = parseExpense(await body(req));
+    const saved = await db.query(`update public.crop_expenses e set expense_category=$1,amount=$2,expense_date=$3,description=$4
+      where e.id=$5 and e.crop_cycle_id in (select c.id from public.crop_cycles c join public.farm_plots p on p.id=c.plot_id
+      join public.farms f on f.id=p.farm_id where f.farmer_id=$6) returning e.id`,
+      [expense.category, expense.amount, expense.date, expense.description, id, user.id]);
+    if (!saved.rowCount) throw fail(404, 'Expense not found');
+    return json(res, 200, { saved: true });
   }
   if (url.pathname === '/api/profile' && req.method === 'PUT') {
     const data = await body(req);
     const name = text(data.name, 100).split(/\s+/);
     const district = text(data.district), taluka = text(data.taluka), village = text(data.village);
     if (!name[0] || !district || !taluka || !village) throw fail(400, 'Name and location are required');
-    if (typeof data.password !== 'string' || data.password.length < 8 || data.password.length > 128) throw fail(400, 'Password must be 8–128 characters');
-    const salt = crypto.randomBytes(16).toString('hex');
-    const passwordHash = `${salt}:${crypto.scryptSync(data.password, salt, 64).toString('hex')}`;
+    const password = typeof data.password === 'string' ? data.password : '';
+    if (password && (password.length < 8 || password.length > 128)) throw fail(400, 'Password must be 8–128 characters');
+    const account = (await db.query('select password_hash from public.app_accounts where id=$1', [user.id])).rows[0];
+    if (!account?.password_hash && !password) throw fail(400, 'Password must be 8–128 characters');
+    const salt = password ? crypto.randomBytes(16).toString('hex') : '';
+    const passwordHash = password ? `${salt}:${crypto.scryptSync(password, salt, 64).toString('hex')}` : null;
     const email = text(data.email, 254) || null;
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail(400, 'Invalid email');
     const client = await db.connect();
     try {
       await client.query('begin');
-      await client.query('update public.app_accounts set email=$1,password_hash=$2 where id=$3', [email, passwordHash, user.id]);
+      await client.query('update public.app_accounts set email=$1,password_hash=coalesce($2,password_hash) where id=$3', [email, passwordHash, user.id]);
       await client.query(`update public.profiles set first_name=$1,last_name=$2,district=$3,taluka=$4,village=$5,state='Maharashtra',preferred_language=$6,is_profile_complete=true where id=$7`,
         [name[0], name.slice(1).join(' ') || null, district, taluka, village, data.language === 'en' ? 'en' : 'mr', user.id]);
       await client.query('commit');
@@ -255,6 +317,47 @@ async function handle(req, res) {
       }
       await client.query('commit');
     } catch(error) { await client.query('rollback'); throw error; } finally { client.release(); }
+    return json(res, 200, { saved: true });
+  }
+  if (url.pathname === '/api/farm' && req.method === 'PATCH') {
+    const data = await body(req);
+    const area = Number(data.area);
+    const plots = Array.isArray(data.plots) ? data.plots : [];
+    if (!text(data.name) || !Number.isFinite(area) || area <= 0 || !plots.length || plots.length > 20) throw fail(400, 'Complete farm and plot details');
+    if (plots.some(p => !text(p.name) || !text(p.crop) || !Number.isFinite(Number(p.area)) || Number(p.area) <= 0) || plots.reduce((n,p) => n + Number(p.area), 0) > area + .001) throw fail(400, 'Plot areas must fit within the farm');
+    const client = await db.connect();
+    try {
+      await client.query('begin');
+      const farm = await client.query('select id from public.farms where farmer_id=$1 and is_active=true order by created_at limit 1 for update', [user.id]);
+      if (!farm.rowCount) throw fail(404, 'Farm not found');
+      const savedPlots = await client.query('select id from public.farm_plots where farm_id=$1 and is_active=true order by plot_number for update', [farm.rows[0].id]);
+      if (savedPlots.rowCount > plots.length) throw fail(400, 'Existing plots cannot be removed here');
+      if (plots.some((plot, index) => index < savedPlots.rowCount ? plot.id && plot.id !== savedPlots.rows[index].id : plot.id)) throw fail(400, 'Invalid plot order');
+      await client.query('update public.farms set farm_name=$1,total_area_acres=$2,primary_water_source=$3,irrigation_type=$4,soil_type=$5 where id=$6',
+        [text(data.name), area, text(data.water), text(data.irrigation), text(data.soil), farm.rows[0].id]);
+      for (let i = 0; i < savedPlots.rowCount; i += 1) {
+        const plot = plots[i];
+        const id = savedPlots.rows[i].id;
+        await client.query('update public.farm_plots set plot_name=$1,area_acres=$2,soil_type=$3,irrigation_type=$4 where id=$5',
+          [text(plot.name), Number(plot.area), text(plot.soil), text(data.irrigation), id]);
+        const cycle = await client.query('select id,crop_name from public.crop_cycles where plot_id=$1 and is_active=true order by created_at desc limit 1 for update', [id]);
+        if (cycle.rows[0]?.crop_name === text(plot.crop)) {
+          await client.query('update public.crop_cycles set variety=$1,area_acres=$2 where id=$3', [text(plot.variety) || null, Number(plot.area), cycle.rows[0].id]);
+        } else {
+          if (cycle.rowCount) await client.query('update public.crop_cycles set is_active=false where id=$1', [cycle.rows[0].id]);
+          await client.query(`insert into public.crop_cycles(plot_id,crop_name,variety,area_acres,status,current_stage,is_active) values($1,$2,$3,$4,'PLANNED','PLANNING',true)`,
+            [id, text(plot.crop), text(plot.variety) || null, Number(plot.area)]);
+        }
+      }
+      for (let i = savedPlots.rowCount; i < plots.length; i += 1) {
+        const plot = plots[i];
+        const added = await client.query(`insert into public.farm_plots(farm_id,plot_name,plot_number,area_acres,soil_type,irrigation_type,is_active)
+          values($1,$2,$3,$4,$5,$6,true) returning id`, [farm.rows[0].id, text(plot.name), i + 1, Number(plot.area), text(plot.soil), text(data.irrigation)]);
+        await client.query(`insert into public.crop_cycles(plot_id,crop_name,variety,area_acres,status,current_stage,is_active)
+          values($1,$2,$3,$4,'PLANNED','PLANNING',true)`, [added.rows[0].id, text(plot.crop), text(plot.variety) || null, Number(plot.area)]);
+      }
+      await client.query('commit');
+    } catch (error) { await client.query('rollback').catch(() => {}); throw error; } finally { client.release(); }
     return json(res, 200, { saved: true });
   }
   throw fail(404, 'Not found');

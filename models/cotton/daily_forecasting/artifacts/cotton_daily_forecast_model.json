@@ -2,7 +2,7 @@
   "schema_version": 1,
   "model_type": "direct_horizon_ridge_with_last_price_blend",
   "target": "market-variety modal price",
-  "trained_at": "2026-10-21T09:05:56.198Z",
+  "trained_at": "2026-12-10T17:45:04.972Z",
   "trained_through": "2026-10-02",
   "validation_policy": "last 365 days; rolling daily observations available up to each origin date",
   "data_sha256": "9718be63a320968d6db51368684b3dfb1b874dfc462f0fa089bf0740ce103ddb",
@@ -684,6 +684,528 @@
           "10": 7046.916515426497,
           "11": 7539.038684006211,
           "12": 7565.980174550973
+        }
+      },
+      "market_patterns": {
+        "Buldhana\u001fAcf Agro Marketing, Malkapur, Dist Buldhana\u001fOther": {
+          "sample_count": 96,
+          "latest_origin_date": "2026-09-25",
+          "median_change_pct": -0.29,
+          "p10_change_pct": -5.25,
+          "p90_change_pct": 7.03,
+          "rising_share_pct": 47.9
+        },
+        "Ahilyanagar\u001fOmchatinya Multi State Agro Purpose Co-Op Society, Dist Ahilyanagar\u001fOther": {
+          "sample_count": 58,
+          "latest_origin_date": "2025-12-07",
+          "median_change_pct": -1.43,
+          "p10_change_pct": -4.37,
+          "p90_change_pct": 4.41,
+          "rising_share_pct": 29.3
+        },
+        "Jalgaon\u001fAPMC Yawal\u001fOther": {
+          "sample_count": 40,
+          "latest_origin_date": "2025-03-20",
+          "median_change_pct": 0,
+          "p10_change_pct": -0.45,
+          "p90_change_pct": 0.45,
+          "rising_share_pct": 40
+        },
+        "Nagpur\u001fM/S Kalpana Agri Commodities Marketing, Nagpur\u001fLH-900": {
+          "sample_count": 53,
+          "latest_origin_date": "2025-01-24",
+          "median_change_pct": 0,
+          "p10_change_pct": -1.73,
+          "p90_change_pct": 1.44,
+          "rising_share_pct": 35.8
+        },
+        "Nandurbar\u001fAPMC Nandurbar\u001fOther": {
+          "sample_count": 53,
+          "latest_origin_date": "2026-09-23",
+          "median_change_pct": 0.63,
+          "p10_change_pct": -2.66,
+          "p90_change_pct": 3.55,
+          "rising_share_pct": 52.8
+        },
+        "Nagpur\u001fAPMC Savner\u001fOther": {
+          "sample_count": 353,
+          "latest_origin_date": "2026-06-12",
+          "median_change_pct": 0,
+          "p10_change_pct": -1.77,
+          "p90_change_pct": 2.4,
+          "rising_share_pct": 48.2
+        },
+        "Nanded\u001fAPMC Kinwat\u001fOther": {
+          "sample_count": 90,
+          "latest_origin_date": "2025-11-13",
+          "median_change_pct": 0.41,
+          "p10_change_pct": -1.44,
+          "p90_change_pct": 5.61,
+          "rising_share_pct": 57.8
+        },
+        "Yavatmal\u001fKISAN MARKET YARD\u001fOther": {
+          "sample_count": 115,
+          "latest_origin_date": "2026-03-18",
+          "median_change_pct": -0.92,
+          "p10_change_pct": -6.24,
+          "p90_change_pct": 5.1,
+          "rising_share_pct": 36.5
+        },
+        "Hingoli\u001fMarathawada Shetkari Khajgi Bazar Parisar, Vasmat, Dist Hingoli\u001fOther": {
+          "sample_count": 111,
+          "latest_origin_date": "2026-04-06",
+          "median_change_pct": -0.09,
+          "p10_change_pct": -6.12,
+          "p90_change_pct": 5.02,
+          "rising_share_pct": 47.7
+        },
+        "Parbhani\u001fHari Har Khajagi Bazar Parisar, Gangakhed, Dist Parbhani\u001fLH-900": {
+          "sample_count": 20,
+          "latest_origin_date": "2024-11-24",
+          "median_change_pct": 0.75,
+          "p10_change_pct": -2.06,
+          "p90_change_pct": 3.19,
+          "rising_share_pct": 60
+        },
+        "Beed\u001fAPMC Kille Dharur\u001fDesi": {
+          "sample_count": 54,
+          "latest_origin_date": "2026-04-08",
+          "median_change_pct": 0.43,
+          "p10_change_pct": -2.04,
+          "p90_change_pct": 2.02,
+          "rising_share_pct": 59.3
+        },
+        "Chandrapur\u001fAPMC Bhadrawati\u001fOther": {
+          "sample_count": 228,
+          "latest_origin_date": "2026-04-27",
+          "median_change_pct": 0.32,
+          "p10_change_pct": -3.9,
+          "p90_change_pct": 4.81,
+          "rising_share_pct": 54.8
+        },
+        "Chandrapur\u001fAPMC Varora\u001fDesi": {
+          "sample_count": 253,
+          "latest_origin_date": "2026-04-30",
+          "median_change_pct": 0,
+          "p10_change_pct": -2.67,
+          "p90_change_pct": 4.06,
+          "rising_share_pct": 43.1
+        },
+        "Chandrapur\u001fAPMC Korpana\u001fDesi": {
+          "sample_count": 129,
+          "latest_origin_date": "2026-03-09",
+          "median_change_pct": 0.34,
+          "p10_change_pct": -4.07,
+          "p90_change_pct": 3.73,
+          "rising_share_pct": 51.2
+        },
+        "Wardha\u001fAPMC Wardha\u001fOther": {
+          "sample_count": 194,
+          "latest_origin_date": "2026-05-15",
+          "median_change_pct": 0.35,
+          "p10_change_pct": -1.6,
+          "p90_change_pct": 2.88,
+          "rising_share_pct": 56.2
+        },
+        "Beed\u001fAPMC Vadvani\u001fOther": {
+          "sample_count": 210,
+          "latest_origin_date": "2026-03-06",
+          "median_change_pct": 0.26,
+          "p10_change_pct": -1.29,
+          "p90_change_pct": 2.72,
+          "rising_share_pct": 56.2
+        },
+        "Yavatmal\u001fJagdamba Agrocare Pvt Ltd, Pandharkawada, Dist Yeotmal\u001fOther": {
+          "sample_count": 220,
+          "latest_origin_date": "2026-05-01",
+          "median_change_pct": 0,
+          "p10_change_pct": -2.57,
+          "p90_change_pct": 3.63,
+          "rising_share_pct": 44.1
+        },
+        "Wardha\u001fAPMC Samudrapur\u001fOther": {
+          "sample_count": 266,
+          "latest_origin_date": "2026-05-27",
+          "median_change_pct": 0,
+          "p10_change_pct": -2.82,
+          "p90_change_pct": 3.57,
+          "rising_share_pct": 45.1
+        },
+        "Nagpur\u001fAPMC Umared\u001fDesi": {
+          "sample_count": 295,
+          "latest_origin_date": "2026-05-27",
+          "median_change_pct": 0.56,
+          "p10_change_pct": -2.79,
+          "p90_change_pct": 3.94,
+          "rising_share_pct": 56.9
+        },
+        "Yavatmal\u001fAPMC Pandhakawada\u001fOther": {
+          "sample_count": 73,
+          "latest_origin_date": "2025-02-28",
+          "median_change_pct": 0,
+          "p10_change_pct": -3.1,
+          "p90_change_pct": 4.69,
+          "rising_share_pct": 32.9
+        },
+        "Buldhana\u001fAPMC Khamgaon\u001fOther": {
+          "sample_count": 151,
+          "latest_origin_date": "2026-06-05",
+          "median_change_pct": 0,
+          "p10_change_pct": -3.04,
+          "p90_change_pct": 3.35,
+          "rising_share_pct": 47
+        },
+        "Nagpur\u001fAPMC Kalmeshwar\u001fOther": {
+          "sample_count": 272,
+          "latest_origin_date": "2026-05-22",
+          "median_change_pct": 0,
+          "p10_change_pct": -1.72,
+          "p90_change_pct": 2.9,
+          "rising_share_pct": 37.1
+        },
+        "Wardha\u001fAPMC Arvi\u001fH-4(A) 27mm FIne": {
+          "sample_count": 253,
+          "latest_origin_date": "2026-06-11",
+          "median_change_pct": 0,
+          "p10_change_pct": -1.62,
+          "p90_change_pct": 2.86,
+          "rising_share_pct": 40.7
+        },
+        "Wardha\u001fAPMC Pulgaon\u001fOther": {
+          "sample_count": 162,
+          "latest_origin_date": "2026-05-15",
+          "median_change_pct": 0.36,
+          "p10_change_pct": -1.46,
+          "p90_change_pct": 3.07,
+          "rising_share_pct": 59.3
+        },
+        "Wardha\u001fSindi (Selu)\u001fOther": {
+          "sample_count": 280,
+          "latest_origin_date": "2026-05-22",
+          "median_change_pct": 0.22,
+          "p10_change_pct": -2.07,
+          "p90_change_pct": 2.8,
+          "rising_share_pct": 51.8
+        },
+        "Yavatmal\u001fAPMC ZariZamini\u001fOther": {
+          "sample_count": 49,
+          "latest_origin_date": "2025-03-08",
+          "median_change_pct": 0,
+          "p10_change_pct": -4,
+          "p90_change_pct": 3.56,
+          "rising_share_pct": 44.9
+        },
+        "Yavatmal\u001fAPMC Ner Parasopant\u001fDesi": {
+          "sample_count": 110,
+          "latest_origin_date": "2026-03-13",
+          "median_change_pct": 0,
+          "p10_change_pct": -7.16,
+          "p90_change_pct": 4.86,
+          "rising_share_pct": 30
+        },
+        "Yavatmal\u001fCottoncity Agro Foods Pvt Ltd, Dist Yavatmal\u001fOther": {
+          "sample_count": 56,
+          "latest_origin_date": "2025-05-16",
+          "median_change_pct": 0.11,
+          "p10_change_pct": -2.87,
+          "p90_change_pct": 2.32,
+          "rising_share_pct": 51.8
+        },
+        "Nagpur\u001fAPMC Katol\u001fDesi": {
+          "sample_count": 239,
+          "latest_origin_date": "2026-05-22",
+          "median_change_pct": 0.68,
+          "p10_change_pct": -1.42,
+          "p90_change_pct": 3.15,
+          "rising_share_pct": 54.4
+        },
+        "Chhatrapati Sambhajinagar\u001fAPMC Fulmbri\u001fOther": {
+          "sample_count": 71,
+          "latest_origin_date": "2026-02-05",
+          "median_change_pct": 0,
+          "p10_change_pct": -2.02,
+          "p90_change_pct": 1.92,
+          "rising_share_pct": 40.8
+        },
+        "Parbhani\u001fAPMC Sonpeth\u001fOther": {
+          "sample_count": 90,
+          "latest_origin_date": "2026-04-22",
+          "median_change_pct": 0,
+          "p10_change_pct": -1.46,
+          "p90_change_pct": 2.25,
+          "rising_share_pct": 38.9
+        },
+        "Wardha\u001fAPMC Hinganghat\u001fOther": {
+          "sample_count": 290,
+          "latest_origin_date": "2026-06-03",
+          "median_change_pct": 0.07,
+          "p10_change_pct": -1.41,
+          "p90_change_pct": 2.02,
+          "rising_share_pct": 52.1
+        },
+        "Nagpur\u001fAPMC Hingna\u001fDesi": {
+          "sample_count": 81,
+          "latest_origin_date": "2025-03-25",
+          "median_change_pct": -0.35,
+          "p10_change_pct": -2.43,
+          "p90_change_pct": 2.82,
+          "rising_share_pct": 37
+        },
+        "Nagpur\u001fAPMC Parshiwani\u001fH-4(A) 27mm FIne": {
+          "sample_count": 75,
+          "latest_origin_date": "2026-05-23",
+          "median_change_pct": 0.36,
+          "p10_change_pct": -1.97,
+          "p90_change_pct": 2.61,
+          "rising_share_pct": 66.7
+        },
+        "Beed\u001fAPMC Kille Dharur\u001fOther": {
+          "sample_count": 43,
+          "latest_origin_date": "2026-03-05",
+          "median_change_pct": 0,
+          "p10_change_pct": -1.33,
+          "p90_change_pct": 1.3,
+          "rising_share_pct": 39.5
+        },
+        "Akola\u001fAPMC Barshi Takli\u001fOther": {
+          "sample_count": 100,
+          "latest_origin_date": "2026-03-05",
+          "median_change_pct": 0,
+          "p10_change_pct": -0.56,
+          "p90_change_pct": 0,
+          "rising_share_pct": 13
+        },
+        "Nagpur\u001fAPMC Bhiwapur\u001fOther": {
+          "sample_count": 152,
+          "latest_origin_date": "2026-06-07",
+          "median_change_pct": 0,
+          "p10_change_pct": -2.34,
+          "p90_change_pct": 3.61,
+          "rising_share_pct": 49.3
+        },
+        "Pune\u001fAPMC Baramati\u001fOther": {
+          "sample_count": 15,
+          "latest_origin_date": "2025-12-16",
+          "median_change_pct": 1.67,
+          "p10_change_pct": -3.08,
+          "p90_change_pct": 10.69,
+          "rising_share_pct": 53.3
+        },
+        "Parbhani\u001fAPMC Manwat\u001fDesi": {
+          "sample_count": 81,
+          "latest_origin_date": "2026-05-21",
+          "median_change_pct": 0.35,
+          "p10_change_pct": -1.44,
+          "p90_change_pct": 3.71,
+          "rising_share_pct": 63
+        },
+        "Nagpur\u001fAPMC Mauda\u001fOther": {
+          "sample_count": 17,
+          "latest_origin_date": "2026-03-09",
+          "median_change_pct": 0,
+          "p10_change_pct": -0.67,
+          "p90_change_pct": 3.27,
+          "rising_share_pct": 41.2
+        },
+        "Akola\u001fAPMC Akola\u001fDesi": {
+          "sample_count": 114,
+          "latest_origin_date": "2026-03-07",
+          "median_change_pct": 0,
+          "p10_change_pct": -0.16,
+          "p90_change_pct": 1.41,
+          "rising_share_pct": 43
+        },
+        "Yavatmal\u001fAPMC Maregoan\u001fDesi": {
+          "sample_count": 56,
+          "latest_origin_date": "2026-04-25",
+          "median_change_pct": 0,
+          "p10_change_pct": -1.33,
+          "p90_change_pct": 1.84,
+          "rising_share_pct": 50
+        },
+        "Amravati\u001fAPMC Dharni\u001fOther": {
+          "sample_count": 17,
+          "latest_origin_date": "2026-01-17",
+          "median_change_pct": 0,
+          "p10_change_pct": 0,
+          "p90_change_pct": 1.47,
+          "rising_share_pct": 29.4
+        },
+        "Yavatmal\u001fAPMC Ralegaon\u001fOther": {
+          "sample_count": 95,
+          "latest_origin_date": "2026-04-22",
+          "median_change_pct": 0,
+          "p10_change_pct": -1.34,
+          "p90_change_pct": 1.93,
+          "rising_share_pct": 45.3
+        },
+        "Nagpur\u001fAPMC Narkhed\u001fOther": {
+          "sample_count": 35,
+          "latest_origin_date": "2026-04-13",
+          "median_change_pct": 0,
+          "p10_change_pct": -0.13,
+          "p90_change_pct": 3.03,
+          "rising_share_pct": 40
+        },
+        "Yavatmal\u001fAPMC Vani\u001fDesi": {
+          "sample_count": 99,
+          "latest_origin_date": "2026-02-27",
+          "median_change_pct": 0.01,
+          "p10_change_pct": -0.67,
+          "p90_change_pct": 0.71,
+          "rising_share_pct": 51.5
+        },
+        "Yavatmal\u001fAPMC Ghatanji\u001fLRA": {
+          "sample_count": 105,
+          "latest_origin_date": "2026-03-27",
+          "median_change_pct": 0,
+          "p10_change_pct": -1.37,
+          "p90_change_pct": 4.58,
+          "rising_share_pct": 43.8
+        },
+        "Buldhana\u001fAPMC Deoulgaon Raja\u001fDesi": {
+          "sample_count": 182,
+          "latest_origin_date": "2026-04-17",
+          "median_change_pct": 0.65,
+          "p10_change_pct": -1.94,
+          "p90_change_pct": 3.42,
+          "rising_share_pct": 54.4
+        },
+        "Amravati\u001fAPMC Amarawati\u001fOther": {
+          "sample_count": 304,
+          "latest_origin_date": "2026-07-28",
+          "median_change_pct": 0.28,
+          "p10_change_pct": -1.56,
+          "p90_change_pct": 2.84,
+          "rising_share_pct": 54.6
+        },
+        "Nagpur\u001fAPMC Mandhal\u001fDesi": {
+          "sample_count": 82,
+          "latest_origin_date": "2026-04-25",
+          "median_change_pct": -0.17,
+          "p10_change_pct": -3.35,
+          "p90_change_pct": 2.79,
+          "rising_share_pct": 32.9
+        },
+        "Nanded\u001fAPMC Himayatnagar\u001fOther": {
+          "sample_count": 28,
+          "latest_origin_date": "2026-02-16",
+          "median_change_pct": 0,
+          "p10_change_pct": -2.76,
+          "p90_change_pct": 0.95,
+          "rising_share_pct": 21.4
+        },
+        "Ahilyanagar\u001fAPMC Pathardi\u001fN-44": {
+          "sample_count": 26,
+          "latest_origin_date": "2025-04-23",
+          "median_change_pct": 0,
+          "p10_change_pct": -2.46,
+          "p90_change_pct": 1.84,
+          "rising_share_pct": 26.9
+        },
+        "Parbhani\u001fHari Har Khajagi Bazar Parisar, Gangakhed, Dist Parbhani\u001fLRA": {
+          "sample_count": 345,
+          "latest_origin_date": "2026-06-18",
+          "median_change_pct": 0.39,
+          "p10_change_pct": -2.24,
+          "p90_change_pct": 3.85,
+          "rising_share_pct": 57.7
+        },
+        "Amravati\u001fAPMC Dhamngaon-Railway\u001fLRA": {
+          "sample_count": 17,
+          "latest_origin_date": "2026-03-13",
+          "median_change_pct": 0.68,
+          "p10_change_pct": -2.57,
+          "p90_change_pct": 3.6,
+          "rising_share_pct": 52.9
+        },
+        "Yavatmal\u001fAPMC Mahagaon\u001fDesi": {
+          "sample_count": 15,
+          "latest_origin_date": "2025-03-02",
+          "median_change_pct": 0,
+          "p10_change_pct": -0.41,
+          "p90_change_pct": 2.55,
+          "rising_share_pct": 26.7
+        },
+        "Buldhana\u001fMaharaja Agresen Pvt Krushi Utappan Bazar Samati, Dist Buldhana\u001fOther": {
+          "sample_count": 51,
+          "latest_origin_date": "2025-11-23",
+          "median_change_pct": 0.62,
+          "p10_change_pct": -4.2,
+          "p90_change_pct": 8.63,
+          "rising_share_pct": 54.9
+        },
+        "Buldhana\u001fDeulgaon Raja Balaji Agro Marketing Pvt Market, Deulgaon Raja, Dist Buldhana\u001fOther": {
+          "sample_count": 39,
+          "latest_origin_date": "2026-03-20",
+          "median_change_pct": 0.28,
+          "p10_change_pct": -2.03,
+          "p90_change_pct": 1.82,
+          "rising_share_pct": 56.4
+        },
+        "Chandrapur\u001fAPMC Varora\u001fOther": {
+          "sample_count": 15,
+          "latest_origin_date": "2025-03-22",
+          "median_change_pct": 0,
+          "p10_change_pct": -0.22,
+          "p90_change_pct": 1.57,
+          "rising_share_pct": 40
+        },
+        "Nagpur\u001fAPMC Parshiwani\u001fOther": {
+          "sample_count": 86,
+          "latest_origin_date": "2026-04-18",
+          "median_change_pct": 0.74,
+          "p10_change_pct": -1.07,
+          "p90_change_pct": 2.28,
+          "rising_share_pct": 70.9
+        },
+        "Nanded\u001fShetkari Khajgi Bajar Parisar, Tal Bhokar, Dist Nanded\u001fLH-900": {
+          "sample_count": 40,
+          "latest_origin_date": "2026-05-07",
+          "median_change_pct": 1.85,
+          "p10_change_pct": -2.89,
+          "p90_change_pct": 5.2,
+          "rising_share_pct": 70
+        },
+        "Ahilyanagar\u001fAPMC Pathardi\u001fOther": {
+          "sample_count": 16,
+          "latest_origin_date": "2026-04-22",
+          "median_change_pct": 0.37,
+          "p10_change_pct": -2.32,
+          "p90_change_pct": 9.41,
+          "rising_share_pct": 50
+        },
+        "Nanded\u001fHadgaon(Tamsa)\u001fOther": {
+          "sample_count": 26,
+          "latest_origin_date": "2026-02-20",
+          "median_change_pct": 0,
+          "p10_change_pct": 0,
+          "p90_change_pct": 0.64,
+          "rising_share_pct": 19.2
+        },
+        "Jalna\u001fAPMC Jalana\u001fOther": {
+          "sample_count": 61,
+          "latest_origin_date": "2026-03-07",
+          "median_change_pct": 0.01,
+          "p10_change_pct": -0.9,
+          "p90_change_pct": 1.74,
+          "rising_share_pct": 55.7
+        },
+        "Nagpur\u001fAPMC Hingna\u001fOther": {
+          "sample_count": 21,
+          "latest_origin_date": "2026-02-18",
+          "median_change_pct": -0.1,
+          "p10_change_pct": -1,
+          "p90_change_pct": 0.5,
+          "rising_share_pct": 38.1
+        },
+        "Parbhani\u001fAPMC Sailu\u001fOther": {
+          "sample_count": 15,
+          "latest_origin_date": "2026-05-12",
+          "median_change_pct": 1.91,
+          "p10_change_pct": -0.49,
+          "p90_change_pct": 5.93,
+          "rising_share_pct": 80
         }
       }
     },

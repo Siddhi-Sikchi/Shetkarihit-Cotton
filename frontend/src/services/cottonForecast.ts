@@ -29,6 +29,9 @@ export interface CottonPrediction {
   predicted_price: number;
   range_80_low: number;
   range_80_high: number;
+  conservative_range_low: number;
+  conservative_range_high: number;
+  market_pattern: { sample_count: number; latest_origin_date: string; median_change_pct: number; p10_change_pct: number; p90_change_pct: number; rising_share_pct: number } | null;
   latest_price: number;
   latest_price_date: string;
   data_age_days: number;
@@ -73,6 +76,8 @@ interface HorizonModel {
   prediction_strategy: string;
   blend: number;
   interval_80_pct: number;
+  interval_95_pct: number;
+  market_patterns?: Record<string, NonNullable<CottonPrediction['market_pattern']>>;
   validation: { model: { mape: number } };
   model: RidgeModel;
   drift: Drift;
@@ -169,12 +174,17 @@ export async function predictCotton(
     }
     const uncertainty = Math.min(0.35,
       h.interval_80_pct * Math.sqrt(effectiveHorizon / h.horizon_days) + ageDays * 0.0025);
+    const conservativeUncertainty = Math.min(0.45,
+      h.interval_95_pct * Math.sqrt(effectiveHorizon / h.horizon_days) + ageDays * 0.003);
     return {
       horizon_days: h.horizon_days,
       target_date: isoDate(new Date(asOfMs + h.horizon_days * DAY_MS)),
       predicted_price: round(point),
       range_80_low: round(point * (1 - uncertainty)),
       range_80_high: round(point * (1 + uncertainty)),
+      conservative_range_low: round(point * (1 - conservativeUncertainty)),
+      conservative_range_high: round(point * (1 + conservativeUncertainty)),
+      market_pattern: h.horizon_days === 7 ? h.market_patterns?.[seriesKey(current)] || null : null,
       latest_price: current.modal_price,
       latest_price_date: current.date,
       data_age_days: ageDays,

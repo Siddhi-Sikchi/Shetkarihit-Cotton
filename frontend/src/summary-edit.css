@@ -1,0 +1,25 @@
+.summary-card-head .summary-card-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;max-width:54%}
+.summary-card-head-actions .summary-card-badge{max-width:145px}
+.summary-card-edit{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid #ffffff55;border-radius:8px;background:#ffffff22;color:#fff}
+.summary-card-edit .material-symbols-outlined{font-size:18px}
+.summary-card-edit:hover{background:#ffffff3d}
+.summary-card-edit:disabled{opacity:.45;cursor:not-allowed}
+.summary-add-expense{display:flex;align-items:center;justify-content:center;gap:6px;min-height:39px;border:1px solid #245c3a;border-radius:8px;background:#edf6e9;color:#245c3a;font-size:12px;font-weight:700}
+.summary-add-expense .material-symbols-outlined{font-size:18px}
+.summary-add-expense:disabled{opacity:.5;cursor:not-allowed}
+.summary-edit-farm{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:1px solid #c8d9c9;border-radius:8px;background:#edf6e9;color:#245c3a;font-size:12px;font-weight:700}
+.summary-edit-farm .material-symbols-outlined{font-size:17px}
+.summary-expense-form{display:grid;gap:10px;padding:13px;border:1px solid #dce5d9;border-radius:10px;background:#f8fcf6}
+.summary-expense-form h4{margin:0;color:#143622;font-size:14px}
+.summary-expense-form label{display:grid;gap:4px;color:#536055;font-size:12px;font-weight:700}
+.summary-expense-form input,.summary-expense-form select{width:100%;min-height:42px;padding:7px 10px;border:1px solid #c8d9c9;border-radius:8px;background:#fff;color:#161d16;font:inherit}
+.summary-expense-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+.summary-expense-form-actions button{min-height:39px;padding:0 13px;border:1px solid #c8d9c9;border-radius:8px;background:#fff;color:#245c3a;font-size:12px;font-weight:700}
+.summary-expense-form-actions button[type=submit]{border-color:#245c3a;background:#245c3a;color:#fff}
+.summary-expense-history{display:grid;gap:7px}
+.summary-expense-history>div{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #e1e9df;border-radius:8px}
+.summary-expense-history span{display:grid;gap:2px;flex:1;min-width:0}
+.summary-expense-history strong{font-size:12px}
+.summary-expense-history small{color:#667367;font-size:10px;overflow-wrap:anywhere}
+.summary-expense-history button{display:grid;place-items:center;width:32px;height:32px;flex:none;border:0;border-radius:8px;background:#edf6e9;color:#245c3a}
+.summary-expense-history button .material-symbols-outlined{font-size:17px}
