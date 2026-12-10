@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import AppShell from '@/layouts/AppShell';
@@ -9,7 +10,7 @@ import AddPlot from '@/pages/AddPlot';
 import Home from '@/pages/Home';
 import Schemes from '@/pages/Schemes';
 import Account from '@/pages/Account';
-import PricePrediction from '@/pages/PricePrediction';
+import PriceAgent from '@/pages/PriceAgent';
 import MyField from '@/pages/MyField';
 import CropAdvisory from '@/pages/CropAdvisory';
 import AIRecommendation from '@/pages/AIRecommendation';
@@ -25,7 +26,21 @@ function Private({ children }: { children: JSX.Element }) {
 
 export default function App() {
   const { session, ready } = useAuth();
-  if (!ready) return <Splash />;
+  const [welcomeShown, setWelcomeShown] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWelcomeShown(true), 1600);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (ready && !session) setWelcomeShown(true);
+  }, [ready, session]);
+
+  // A new visitor can use the existing Welcome, Login and Sign Up pages as
+  // soon as the session check finishes. The timed logo screen is for a saved
+  // session returning to the app.
+  if (!ready || (session && !welcomeShown)) return <Splash />;
 
   return (
     <Routes>
@@ -43,7 +58,8 @@ export default function App() {
       <Route element={<Private><AppShell /></Private>}>
         {/* bottom nav */}
         <Route path="/today"   element={<Home />} />
-        <Route path="/prices"  element={<PricePrediction />} />
+        <Route path="/price-agent" element={<PriceAgent />} />
+        <Route path="/prices" element={<Navigate to="/price-agent" replace />} />
         <Route path="/schemes" element={<Schemes />} />
         <Route path="/account" element={<Account />} />
 

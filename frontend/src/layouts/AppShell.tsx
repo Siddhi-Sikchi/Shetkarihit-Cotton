@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n';
  *  Doctor, Analytics) are reached from within Today and Account, not here. */
 const TABS = [
   { to: '/today',   key: 'nav.home',    icon: HomeIcon },
-  { to: '/prices',  key: 'nav.prices',  icon: ChartIcon },
+  { to: '/price-agent', key: 'nav.priceAgent', icon: ChartIcon },
   { to: '/schemes', key: 'nav.schemes', icon: SchemeIcon },
   { to: '/account', key: 'nav.account', icon: UserIcon },
 ];
