@@ -4,7 +4,7 @@
 
 The frontend now follows the six screens in `frontend-refrence`: welcome, mobile OTP, profile, farm/plot setup, success, and summary. With a database connection configured, the backend verifies login details and accesses Supabase Postgres directly, so this flow works with Supabase Data API disabled. Without one, `npm run dev` in `backend` runs a clearly labeled local test API using OTP `123456` and an ignored local data file. See [backend setup](backend/README.md). The older dashboard implementation below describes the previous Supabase Auth/Data API design and is not currently routed.
 
-The summary's सल्लागार tab now opens a chat interface. Cotton rate questions use the bundled verified CSV and trained forecasting model with dates; other farming questions use Gemini when `GEMINI_API_KEY` is configured on the backend. The backend enforces 10 successful prompts per account in a rolling hour. The legacy Ask screen described below remains outside the current route.
+The summary's सल्लागार tab opens a chat interface with saved conversations. “किंमत माहिती” uses the bundled verified cotton CSV and trained forecasting model with dates. “इतर माहिती” uses Gemini when `GEMINI_API_KEY` is configured on the backend and is limited to 10 successful questions per account in a rolling hour. The legacy Ask screen described below remains outside the current route.
 
 > One decision for a better crop.
 

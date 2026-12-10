@@ -6,8 +6,10 @@
   "scripts": {
     "prepare": "node scripts/prepare_data.js",
     "train": "node scripts/train.js",
+    "benchmark:7d": "node scripts/benchmark_7day.js",
     "verify": "node scripts/verify.js",
-    "daily": "node scripts/train.js && node scripts/verify.js",
+    "publish": "node scripts/publish.js",
+    "daily": "node scripts/train.js && node scripts/verify.js && node scripts/publish.js",
     "predict": "node scripts/predict.js",
     "ingest": "node scripts/ingest.js",
     "test": "node --test test/core.test.js"

@@ -303,6 +303,28 @@ function driftPredictions(examples, parameters, strategy) {
   });
 }
 
+function marketPatterns(examples, newestMs) {
+  const groups = new Map(), cutoff = newestMs - 730 * DAY_MS;
+  for (const example of examples) {
+    if (example.originMs < cutoff) continue;
+    const key = [example.district, example.market, example.variety].join("\u001f");
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(example);
+  }
+  const patterns = {};
+  for (const [key, rows] of groups) {
+    if (rows.length < 12) continue;
+    const changes = rows.map(row => (row.actual / row.currentPrice - 1) * 100);
+    patterns[key] = {
+      sample_count: rows.length, latest_origin_date: rows.reduce((date, row) => row.originDate > date ? row.originDate : date, ""),
+      median_change_pct: +quantile(changes, 0.5).toFixed(2),
+      p10_change_pct: +quantile(changes, 0.1).toFixed(2), p90_change_pct: +quantile(changes, 0.9).toFixed(2),
+      rising_share_pct: +(changes.filter(change => change > 0).length / changes.length * 100).toFixed(1)
+    };
+  }
+  return patterns;
+}
+
 function metrics(examples, predicted) {
   const errors = predicted.map((p, i) => p - examples[i].actual), actual = examples.map(e => e.actual);
   const absPct = errors.map((e, i) => Math.abs(e / actual[i]) * 100), avg = mean(actual);
@@ -338,11 +360,13 @@ function trainHorizon(records, horizon, validationStartMs) {
   const absPct = best.predicted.map((p, i) => Math.abs(p / validation[i].actual - 1));
   const finalStats = entityStats(records), finalExamples = buildExamples(records, horizon, finalStats, tolerance);
   const finalModel = fitRidge(finalExamples, best.lambda || 10), finalDrift = driftParameters(finalExamples);
+  const latestMs = Math.max(...records.map(record => record.dateMs));
   return {
     horizon_days: horizon, tolerance_days: tolerance, prediction_strategy: best.strategy, blend: best.blend,
     interval_80_pct: quantile(absPct, 0.80), interval_95_pct: quantile(absPct, 0.95),
     validation: { start_date: isoDate(new Date(validationStartMs)), model: best.metrics, baseline_last_price: baseline },
     model: finalModel, drift: finalDrift, entity_stats: finalStats,
+    market_patterns: horizon === 7 ? marketPatterns(finalExamples, latestMs) : undefined,
     backtest: validation.map((e, i) => ({ horizon_days: horizon, origin_date: e.originDate, target_date: e.targetDate,
       district: e.district, market: e.market, variety: e.variety, actual_price: e.actual,
       predicted_price: +best.predicted[i].toFixed(2), error_pct: +((best.predicted[i] / e.actual - 1) * 100).toFixed(3) }))
@@ -387,9 +411,13 @@ function forecast(modelBundle, records, query) {
     }
     const uncertainty = Math.min(0.35,
       h.interval_80_pct * Math.sqrt(effectiveHorizonDays / h.horizon_days) + ageDays * 0.0025);
+    const conservativeUncertainty = Math.min(0.45,
+      h.interval_95_pct * Math.sqrt(effectiveHorizonDays / h.horizon_days) + ageDays * 0.003);
     return { horizon_days: h.horizon_days, target_date: isoDate(new Date(asOfMs + h.horizon_days * DAY_MS)),
       predicted_price: +point.toFixed(2), range_80_low: +(point * (1 - uncertainty)).toFixed(2), range_80_high: +(point * (1 + uncertainty)).toFixed(2),
+      conservative_range_low: +(point * (1 - conservativeUncertainty)).toFixed(2), conservative_range_high: +(point * (1 + conservativeUncertainty)).toFixed(2),
       latest_price: current.modal_price, latest_price_date: current.date, data_age_days: ageDays,
+      market_pattern: h.horizon_days === 7 ? h.market_patterns?.[seriesKey(current)] || null : null,
       input_status: ageDays === 0 ? "current" : "stale_fallback", confidence: ageDays === 0 ? "normal" : ageDays <= 3 ? "reduced" : "low",
       validation_mape: h.validation.model.mape,
       warning: ageDays === 0 ? null : `No verified price for ${isoDate(new Date(asOfMs))}; forecast uses ${current.date} data.` };

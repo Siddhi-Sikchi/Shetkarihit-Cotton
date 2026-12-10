@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { answerPrice, isPriceQuestion } from './price-advisor.mjs';
+import { listMaharashtraLocations } from './locations.mjs';
+import { isCottonCrop, parseExpense } from './expense-ledger.mjs';
 import { askGemini } from './gemini-advisor.mjs';
 import { createJwt, readJwt, sessionCookie } from './jwt.mjs';
 
@@ -85,39 +87,87 @@ async function handle(req, res) {
     return reply(res, 200, { signedOut: true });
   }
   const { account } = session(req);
+  if (path === '/api/advisor' && req.method === 'DELETE') {
+    const chatId = new URL(req.url, 'http://localhost').searchParams.get('chatId');
+    if (!chatId || !/^(legacy|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i.test(chatId)) throw fail(400, 'Invalid chat');
+    const previous = account.advisorMessages || [];
+    account.advisorMessages = previous.filter(message => (message.chatId || 'legacy') !== chatId);
+    if (account.advisorMessages.length === previous.length) throw fail(404, 'Chat not found');
+    save();
+    return reply(res, 200, { deleted: true });
+  }
   if (path === '/api/advisor' && req.method === 'GET') {
     const used = (account.advisorUsage || []).filter(time => time > Date.now() - 3600000);
-    return reply(res, 200, { messages: (account.advisorMessages || []).slice(-40), remaining: Math.max(0, 10 - used.length), limit: 10, geminiAvailable: Boolean(process.env.GEMINI_API_KEY) });
+    const all = account.advisorMessages || [];
+    const chats = [...new Set(all.map(message => message.chatId || 'legacy'))].map(id => {
+      const messages = all.filter(message => (message.chatId || 'legacy') === id);
+      return { id, title: messages.find(message => message.role === 'user')?.text || 'मागील गप्पा', updated_at: messages.at(-1)?.created_at };
+    }).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 50);
+    const requested = new URL(req.url, 'http://localhost').searchParams.get('chatId');
+    const chatId = requested === 'new' ? null : requested || chats[0]?.id || null;
+    if (chatId && !chats.some(chat => chat.id === chatId)) throw fail(404, 'Chat not found');
+    return reply(res, 200, { chats, chatId, messages: chatId ? all.filter(message => (message.chatId || 'legacy') === chatId).slice(-100) : [], remaining: Math.max(0, 10 - used.length), limit: 10, geminiAvailable: Boolean(process.env.GEMINI_API_KEY) });
   }
   if (path === '/api/advisor' && req.method === 'POST') {
-    const { question } = await body(req);
+    const { question, category, chatId: requestedChatId } = await body(req);
     if (typeof question !== 'string' || !question.trim() || question.trim().length > 1200) throw fail(400, 'Enter a question of up to 1200 characters.');
+    if (category !== undefined && !['price', 'other'].includes(category)) throw fail(400, 'Select a question type.');
+    const kind = category || (isPriceQuestion(question) ? 'price' : 'other');
+    const all = account.advisorMessages || [];
+    if (requestedChatId && !all.some(message => (message.chatId || 'legacy') === requestedChatId)) throw fail(404, 'Chat not found');
+    const chatId = requestedChatId || crypto.randomUUID();
     account.advisorUsage = (account.advisorUsage || []).filter(time => time > Date.now() - 3600000);
-    if (account.advisorUsage.length >= 10) throw fail(429, 'You have used 10 advisor prompts in the last hour. Please try later.');
-    const reservation = Date.now() + Math.random();
-    account.advisorUsage.push(reservation);
-    save();
+    if (kind === 'other' && account.advisorUsage.length >= 10) throw fail(429, 'You have used 10 other-information questions in the last hour. Please try later.');
+    const reservation = kind === 'other' ? Date.now() + Math.random() : null;
+    if (reservation !== null) { account.advisorUsage.push(reservation); save(); }
     try {
-      const answer = isPriceQuestion(question) ? answerPrice(question, account.profile?.district) : await askGemini({ question: question.trim(), history: (account.advisorMessages || []).slice(-6), profile: account.profile || {} });
+      const history = all.filter(message => (message.chatId || 'legacy') === chatId).slice(-6);
+      const answer = kind === 'price' ? answerPrice(question, account.profile?.district, history) : await askGemini({ question: question.trim(), history, profile: account.profile || {} });
       account.advisorMessages ||= [];
-      account.advisorMessages.push({ role: 'user', text: question.trim(), source: 'farmer', created_at: new Date().toISOString() });
-      account.advisorMessages.push({ role: 'model', text: answer.text, source: answer.source, created_at: new Date().toISOString() });
+      account.advisorMessages.push({ chatId, role: 'user', text: question.trim(), source: 'farmer', created_at: new Date().toISOString() });
+      account.advisorMessages.push({ chatId, role: 'model', text: answer.text, source: answer.source, created_at: new Date().toISOString() });
       save();
-      return reply(res, 200, { answer, remaining: 10 - account.advisorUsage.length, limit: 10 });
-    } catch (error) { account.advisorUsage = account.advisorUsage.filter(time => time !== reservation); save(); throw error; }
+      return reply(res, 200, { answer, chatId, remaining: 10 - account.advisorUsage.length, limit: 10 });
+    } catch (error) { if (reservation !== null) { account.advisorUsage = account.advisorUsage.filter(time => time !== reservation); save(); } throw error; }
   }
-  if (path === '/api/me' && req.method === 'GET') return reply(res, 200, { user: { id: account.id, mobile: account.mobile, email: account.email }, profile: account.profile, farm: account.farm, plots: account.plots });
-  if (path === '/api/locations' && req.method === 'GET') return reply(res, 200, []);
+  if (path === '/api/me' && req.method === 'GET') return reply(res, 200, { user: { id: account.id, mobile: account.mobile, email: account.email }, profile: account.profile, farm: account.farm, plots: account.plots, expenses: (account.expenses || []).filter(expense => isCottonCrop(expense.crop_name)) });
+  if (path === '/api/expenses' && req.method === 'POST') {
+    const data = await body(req);
+    const expense = parseExpense(data);
+    const plot = account.plots.find(item => item.id === data.plotId);
+    if (!plot || !isCottonCrop(plot.crop_name)) throw fail(400, 'Select an active cotton plot');
+    const saved = { id: crypto.randomUUID(), ...expense, plot_id: plot.id, plot_name: plot.plot_name, crop_name: plot.crop_name };
+    account.expenses ||= [];
+    account.expenses.unshift(saved);
+    save();
+    return reply(res, 200, { id: saved.id });
+  }
+  if (path.startsWith('/api/expenses/') && req.method === 'PUT') {
+    const id = path.slice('/api/expenses/'.length);
+    const saved = (account.expenses || []).find(item => item.id === id);
+    if (!saved) throw fail(404, 'Expense not found');
+    Object.assign(saved, parseExpense(await body(req)));
+    save();
+    return reply(res, 200, { saved: true });
+  }
+  if (path === '/api/locations' && req.method === 'GET') {
+    const params = new URL(req.url, 'http://localhost').searchParams;
+    const level = params.get('level');
+    const parent = params.get('parent');
+    if (!['DISTRICT', 'SUBDISTRICT', 'VILLAGE'].includes(level) || (level !== 'DISTRICT' && !/^\d+$/.test(parent || ''))) throw fail(400, 'Invalid location');
+    return reply(res, 200, listMaharashtraLocations(level, Number(parent)));
+  }
   if (path === '/api/profile' && req.method === 'PUT') {
     const data = await body(req);
     const name = trim(data.name, 100);
     const district = trim(data.district), taluka = trim(data.taluka), village = trim(data.village);
     if (!name || !district || !taluka || !village) throw fail(400, 'Name and location are required');
-    if (typeof data.password !== 'string' || data.password.length < 8 || data.password.length > 128) throw fail(400, 'Password must be 8–128 characters');
+    const password = typeof data.password === 'string' ? data.password : '';
+    if ((!account.passwordHash && !password) || (password && (password.length < 8 || password.length > 128))) throw fail(400, 'Password must be 8–128 characters');
     const email = trim(data.email, 254) || null;
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail(400, 'Invalid email');
     account.email = email;
-    account.passwordHash = hashPassword(data.password);
+    if (password) account.passwordHash = hashPassword(password);
     account.profile = { id: account.id, full_name: name, village, taluka, district, state: 'Maharashtra', preferred_language: data.language === 'en' ? 'en' : 'mr' };
     save();
     return reply(res, 200, { saved: true });
@@ -132,6 +182,21 @@ async function handle(req, res) {
     if (plots.some(p => !trim(p.name) || !trim(p.crop) || !Number.isFinite(Number(p.area)) || Number(p.area) <= 0) || plots.reduce((n, p) => n + Number(p.area), 0) > area + .001) throw fail(400, 'Plot areas must fit within the farm');
     account.farm = { farm_name: trim(data.name), total_area_acres: area, primary_water_source: trim(data.water), irrigation_type: trim(data.irrigation), soil_type: trim(data.soil) };
     account.plots = plots.map((p, i) => ({ id: crypto.randomUUID(), plot_number: i + 1, plot_name: trim(p.name), area_acres: Number(p.area), crop_name: trim(p.crop), variety: trim(p.variety) || null, soil_type: trim(p.soil) }));
+    save();
+    return reply(res, 200, { saved: true });
+  }
+  if (path === '/api/farm' && req.method === 'PATCH') {
+    const data = await body(req);
+    const area = Number(data.area);
+    const plots = Array.isArray(data.plots) ? data.plots : [];
+    if (!account.farm) throw fail(404, 'Farm not found');
+    if (!trim(data.name) || !Number.isFinite(area) || area <= 0 || plots.length < account.plots.length || plots.length > 20) throw fail(400, 'Edit the existing farm and plots');
+    if (plots.some(p => !trim(p.name) || !trim(p.crop) || !Number.isFinite(Number(p.area)) || Number(p.area) <= 0) || plots.reduce((n, p) => n + Number(p.area), 0) > area + .001) throw fail(400, 'Plot areas must fit within the farm');
+    if (plots.some((plot, index) => index < account.plots.length ? plot.id && plot.id !== account.plots[index].id : plot.id)) throw fail(400, 'Invalid plot order');
+    account.farm = { ...account.farm, farm_name: trim(data.name), total_area_acres: area, primary_water_source: trim(data.water), irrigation_type: trim(data.irrigation), soil_type: trim(data.soil) };
+    const savedCount = account.plots.length;
+    account.plots = plots.map((plot, i) => ({ ...(i < savedCount ? account.plots[i] : { id: crypto.randomUUID(), plot_number: i + 1 }), plot_name: trim(plot.name), area_acres: Number(plot.area), crop_name: trim(plot.crop), variety: trim(plot.variety) || null, soil_type: trim(plot.soil) }));
+    for (const expense of account.expenses || []) expense.plot_name = account.plots.find(plot => plot.id === expense.plot_id)?.plot_name || expense.plot_name;
     save();
     return reply(res, 200, { saved: true });
   }
