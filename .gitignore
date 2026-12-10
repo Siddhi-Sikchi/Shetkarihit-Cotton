@@ -66,3 +66,4 @@ crash.*.log
 *.key
 .env.*
 !.env.example
+backend/.local-dev-data.json

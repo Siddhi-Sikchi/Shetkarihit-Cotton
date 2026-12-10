@@ -1,5 +1,7 @@
 # ShetkariHit — Architecture
 
+> Historical design: direct Supabase Auth and Data API access has been replaced for onboarding. See `backend/README.md` for the current flow. Older dashboard modules still await backend API migration.
+
 > One decision for a better crop.
 
 This document is the contract between the product spec and the **existing**
