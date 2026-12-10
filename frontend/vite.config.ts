@@ -23,20 +23,30 @@ export default defineConfig({
         ]
       },
       workbox: {
-        runtimeCaching: [{
-          urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/.*/i,
-          handler: 'NetworkFirst',
-          options: {
-            cacheName: 'sh-api',
-            expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 7 },
-            cacheableResponse: { statuses: [0, 200] }
-          }
-        }]
+        // Only the generated static precache is available offline.
+        importScripts: ['/retire-api-cache.js'],
+        runtimeCaching: []
       }
     })
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  server: { host: true, port: 5173 }
+  server: {
+    host: true,
+    port: 5173,
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:3001',
+        configure(proxy) {
+          proxy.on('error', (_error, _request, response) => {
+            if (response && 'writeHead' in response && !response.headersSent && !response.writableEnded) {
+              response.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+              response.end(JSON.stringify({ error: 'Backend API is not running. Configure backend/.env.local and start npm run dev in backend.' }));
+            }
+          });
+        },
+      },
+    },
+  }
 });

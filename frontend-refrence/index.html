@@ -1,0 +1,100 @@
+<!DOCTYPE html><html data-screen="welcome_screen" lang="mr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>शेतकरी हित - स्वागत</title>
+<!-- Tailwind CSS v3 with forms and container-queries plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Noto Sans Devanagari for crisp Marathi typography -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style data-purpose="typography">
+    body {
+      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background-color: #f3fcef;
+      color: #143622;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+<style data-purpose="animations">
+    @keyframes subtle-fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: subtle-fade-up 0.6s ease-out forwards;
+    }
+  </style>
+<style></style><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script></head>
+<body class="min-h-screen bg-[#f3fcef] flex flex-col items-center justify-center selection:bg-[#245c3a] selection:text-white">
+<!-- BEGIN: SplashScreenContainer -->
+<main class="w-full max-w-md min-h-screen flex flex-col justify-between px-6 pt-10 pb-8 relative overflow-hidden" data-purpose="splash-screen-wrapper"><div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0"><img alt="Maharashtra cotton farmland" class="w-full h-full object-cover opacity-30" src="https://lh3.googleusercontent.com/aida/ALJJyrC78_qsHhY6g2U5pfw1dle7vDdqmzCgbl2-fl_EssZ0KsCuPqzmM4NrYpf-kM48tvk8FIJZpJ243Cblop2jrnGUJctQZpoBgCm2lbabr2c6SvXE63xMpXhrq0mcymDiFxyOqanLaesc7pFpQcIJclFBG55T5wZeg4qlL__NTky8e4Eazor6N68LDV5E1Jm1XUfgnu3JpjVZ3up3y5GPbskePjVUtVLnL8hkRfjN5Fx-Ig"><div class="absolute inset-0 bg-[#f3fcef]/65"></div></div>
+<!-- Subtle background botanical wave accent at the top -->
+<div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-48 opacity-20">
+<svg class="w-full h-full object-cover" fill="none" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 0H400V95C330 135 250 65 170 105C95 142 35 110 0 85V0Z" fill="#245c3a" fill-opacity="0.18"></path>
+<path d="M0 0H400V60C310 105 220 40 130 75C65 100 25 80 0 65V0Z" fill="#245c3a" fill-opacity="0.12"></path>
+</svg>
+</div>
+<!-- BEGIN: OfficialTopBadge -->
+<header class="relative z-10 flex justify-center pt-2" data-purpose="official-badge-header">
+<!-- Subtle official government department badge -->
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[8px] bg-white/90 border border-[#245c3a]/15 shadow-sm">
+<!-- Verified shield icon -->
+<svg aria-hidden="true" class="w-4 h-4 text-[#245c3a] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+<path d="m9 12 2 2 4-4"></path>
+</svg>
+<span class="text-xs font-semibold tracking-wide text-[#245c3a]"><span style="color: rgb(65, 73, 65); font-family: Inter; font-weight: 500; letter-spacing: normal; background-color: rgba(243, 252, 239, 0.85);">महाराष्ट्र शासन डिजिटल कृषी सेवा</span>महाराष्ट्र शासन कृषी विभाग
+        </span>
+</div>
+</header>
+<!-- END: OfficialTopBadge -->
+<!-- BEGIN: CenterBrandFocalPoint -->
+<section class="relative z-10 flex flex-col items-center text-center my-auto py-8" data-purpose="brand-focal-point">
+<!-- Prominent ShetkariHit green rounded-square leaf logo badge -->
+<div class="w-24 h-24 rounded-[20px] bg-[#245c3a] flex items-center justify-center shadow-lg shadow-[#245c3a]/25 mb-6 ring-4 ring-[#245c3a]/10"><svg aria-hidden="true" class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20"></path><path d="M16 18h-5"></path><path d="M18 5a1 1 0 0 0-1 1v5.573"></path><path d="M3 4h8.129a1 1 0 0 1 .99.863L13 11.246"></path><path d="M4 11V4"></path><path d="M7 15h.01"></path><path d="M8 10.1V4"></path><circle cx="18" cy="18" r="2"></circle><circle cx="7" cy="15" r="5"></circle></svg></div>
+<!-- Bold brand title -->
+<h1 class="text-4xl font-extrabold text-[#143622] tracking-tight mb-2">
+        शेतकरी हित
+      </h1>
+<!-- Crisp Marathi tagline -->
+<p class="text-base font-bold text-[#8c6216] tracking-wide mb-5">
+        स्मार्ट शेती, योग्य निर्णय
+      </p>
+<!-- Subtle, clean agricultural visual accent card -->
+<div class="w-full rounded-[8px] bg-white/80 border border-[#245c3a]/15 shadow-sm mb-5 max-w-[260px] px-3.5 py-2">
+<!-- Minimalist farm & crop horizon illustration -->
+
+<!-- Short welcoming message -->
+<p class="font-medium text-[#245c3a] leading-relaxed text-xs">
+          नमस्कार शेतकरी बंधूंनो! आपले सहर्ष स्वागत आहे.
+        </p>
+</div>
+</section>
+<!-- END: CenterBrandFocalPoint -->
+<!-- BEGIN: BottomActionSection -->
+<footer class="relative z-10 flex flex-col items-center gap-4 pt-2" data-purpose="bottom-action-footer">
+<!-- Primary action button -->
+<button aria-label="पुढे जा" class="w-full py-4 px-6 rounded-[8px] bg-[#245c3a] hover:bg-[#1d4b2f] active:scale-[0.99] text-white text-lg font-bold shadow-md shadow-[#245c3a]/20 transition-all duration-150 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#245c3a] focus:ring-offset-2 focus:ring-offset-[#f3fcef] whitespace-nowrap" type="button">
+<span>पुढे जा</span>
+<span aria-hidden="true" class="text-xl leading-none">→</span>
+</button>
+<!-- Trust note at the very bottom -->
+<p class="text-xs font-medium text-[#245c3a]/80 text-center leading-relaxed">
+        १००% मोफत व सुरक्षित • महाराष्ट्र शासन डिजिटल कृषी सेवा
+      </p>
+</footer>
+<!-- END: BottomActionSection -->
+</main>
+<!-- END: SplashScreenContainer -->
+
+
+</body></html>
