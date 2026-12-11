@@ -7,6 +7,7 @@ import './summary-edit.css';
 type Props = {
   me: SummaryData | null;
   onCrops: () => void;
+  onMarket: () => void;
   onAdvisor: () => void;
   onEditProfile: () => void;
   onEditFarm: () => void;
@@ -31,7 +32,7 @@ function Card({ icon, title, badge, action, children }: { icon: string; title: s
   return <section className="summary-card"><div className="summary-card-head"><div><Icon name={icon} /><h3>{title}</h3></div><div className="summary-card-head-actions">{badge && <span className="summary-card-badge">{badge}</span>}{action}</div></div><div className="summary-card-body">{children}</div></section>;
 }
 
-export function SummaryScreen({ me, onCrops, onAdvisor, onEditProfile, onEditFarm, onRefresh, onLogout }: Props) {
+export function SummaryScreen({ me, onCrops, onMarket, onAdvisor, onEditProfile, onEditFarm, onRefresh, onLogout }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [expensesOpen, setExpensesOpen] = useState(false);
@@ -125,6 +126,6 @@ export function SummaryScreen({ me, onCrops, onAdvisor, onEditProfile, onEditFar
       </Card>
     </div>
 
-    <nav className="summary-bottom-nav" aria-label="मुख्य नेव्हिगेशन"><div className="summary-nav-status"><Icon name="verified" /> शेतकरी हित डिजिटल कृषी सेवा</div><div className="summary-nav-items"><button onClick={onCrops}><Icon name="potted_plant" /><small>पिके</small></button><button onClick={onAdvisor}><Icon name="monitoring" /><small>बाजार भाव</small></button><button onClick={onAdvisor}><Icon name="support_agent" /><small>सल्लागार</small></button><button className="active" aria-current="page"><Icon name="badge" /><small>माझे खाते</small></button></div></nav>
+    <nav className="summary-bottom-nav" aria-label="मुख्य नेव्हिगेशन"><div className="summary-nav-status"><Icon name="verified" /> शेतकरी हित डिजिटल कृषी सेवा</div><div className="summary-nav-items"><button onClick={onCrops}><Icon name="potted_plant" /><small>पिके</small></button><button onClick={onMarket}><Icon name="monitoring" /><small>बाजार भाव</small></button><button onClick={onAdvisor}><Icon name="support_agent" /><small>सल्लागार</small></button><button className="active" aria-current="page"><Icon name="badge" /><small>माझे खाते</small></button></div></nav>
   </section>;
 }
