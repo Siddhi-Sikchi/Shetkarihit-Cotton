@@ -7,6 +7,7 @@ import { answerPrice, isPriceQuestion } from './price-advisor.mjs';
 import { listMaharashtraLocations } from './locations.mjs';
 import { isCottonCrop, parseExpense } from './expense-ledger.mjs';
 import { askGemini } from './gemini-advisor.mjs';
+import { forecastCottonMarket, listCottonMarketPrices, refreshCottonMarket } from './cotton-market.mjs';
 import { createJwt, readJwt, sessionCookie } from './jwt.mjs';
 
 // Local-only test data. This server never connects to Supabase and is never
@@ -21,7 +22,7 @@ const save = () => { if (file) writeFileSync(file, JSON.stringify({ accounts, jw
 save();
 const challenges = new Map();
 const mobilePattern = /^\+91[6-9]\d{9}$/;
-const allowedOrigin = /^http:\/\/(?:localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}):5173$/;
+const allowedOrigin = /^http:\/\/(?:localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}):(?:5173|5174)$/;
 const fail = (status, message) => Object.assign(new Error(message), { status });
 const reply = (res, status, data) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data)); };
 const trim = (value, max = 120) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -87,6 +88,18 @@ async function handle(req, res) {
     return reply(res, 200, { signedOut: true });
   }
   const { account } = session(req);
+  if (path === '/api/market/prices' && req.method === 'GET') {
+    await refreshCottonMarket();
+    return reply(res, 200, listCottonMarketPrices());
+  }
+  if (path === '/api/market/forecast' && req.method === 'GET') {
+    const params = new URL(req.url, 'http://localhost').searchParams;
+    const selection = { district: params.get('district'), market: params.get('market'), variety: params.get('variety') };
+    if (Object.values(selection).some(value => !value || value.length > 100)) throw fail(400, 'Choose a valid district, market, and variety.');
+    await refreshCottonMarket();
+    try { return reply(res, 200, forecastCottonMarket(selection)); }
+    catch (error) { throw fail(422, error.message || 'Forecast unavailable for this market.'); }
+  }
   if (path === '/api/advisor' && req.method === 'DELETE') {
     const chatId = new URL(req.url, 'http://localhost').searchParams.get('chatId');
     if (!chatId || !/^(legacy|[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i.test(chatId)) throw fail(400, 'Invalid chat');

@@ -18,15 +18,27 @@ test('seven-day forecast uses the named market and explains fresh versus stale d
   const question = 'Next 7 days cotton prediction for ' + market + ', Other';
   const fresh = answerPrice(question, null, [], '2026-10-02');
   assert.equal(fresh.targetDate, '2026-10-09');
-  assert.match(fresh.text, /\d+ verified 7-day pairs/);
-  assert.match(fresh.text, /Broad historical-error band/);
-  assert.match(fresh.text, /Last verified price: ₹7,692 on 2026-10-02/);
+  assert.match(fresh.text, /80% estimated range/);
+  assert.match(fresh.text, /Latest input: ₹7,692 on 2026-10-02/);
   const followUp = answerPrice(market + ', Other', null, [{ role: 'user', text: 'Next 7 days cotton prediction in Buldhana' }], '2026-10-02');
   assert.equal(followUp.targetDate, '2026-10-09');
   assert.equal(answerPrice('पुढच्या ७ दिवसांचा कापूस भाव ' + market + ' Other', null, [], '2026-10-02').targetDate, '2026-10-09');
-  const stale = answerPrice(question, null, [], '2026-12-10');
+  const stale = answerPrice(question, null, [], '2027-02-01');
   assert.equal(stale.targetDate, undefined);
   assert.match(stale.text, /needs a newer verified market observation/i);
+});
+
+test('Salagar uses current dated AGMARKNET reports and official corrections', () => {
+  const rate = answerPrice('Cotton rate in Hingoli', null, [], '2026-12-11');
+  assert.match(rate.text, /APMC Akhadabalapur \(Desi, 2026-12-10\): ₹9,250 \[AGMARKNET official\]/);
+  const namedRate = answerPrice('Cotton rate at Akhadabalapur market', null, [], '2026-12-11');
+  assert.match(namedRate.text, /APMC Akhadabalapur \(Desi, 2026-12-10\): ₹9,250/);
+  const estimate = answerPrice('Next 7 days cotton prediction for APMC Akhadabalapur Desi in Hingoli', null, [], '2026-12-11');
+  assert.equal(estimate.targetDate, '2026-12-18');
+  assert.match(estimate.text, /official AGMARKNET report/);
+  assert.match(estimate.text, /This observation is 1 day old/);
+  const stale = answerPrice('Next 7 days cotton prediction for APMC Akhadabalapur Desi in Hingoli', null, [], '2027-02-01');
+  assert.equal(stale.targetDate, undefined);
 });
 
 test('Gemini key stays in backend request headers', async () => {

@@ -11,7 +11,7 @@ type Chat = { id: string; title: string; updated_at: string };
 type History = { chats: Chat[]; chatId: string | null; messages: Message[]; remaining: number; geminiAvailable: boolean };
 type Answer = { answer: { text: string; source: string }; chatId: string; remaining: number };
 
-export function AdvisorScreen({ language, onCrops, onAccount }: { language: string; onCrops: () => void; onAccount: () => void }) {
+export function AdvisorScreen({ language, onCrops, onMarket, onAccount }: { language: string; onCrops: () => void; onMarket: () => void; onAccount: () => void }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [chats, setChats] = useState<Chat[]>([]);
   const [chatId, setChatId] = useState<string | null>(null);
@@ -111,6 +111,6 @@ export function AdvisorScreen({ language, onCrops, onAccount }: { language: stri
       {busy && <div className="advisor-message advisor-model"><span className="advisor-avatar">✦</span><div className="advisor-bubble advisor-thinking">उत्तर तयार होत आहे…</div></div>}
     </div>
     <div className="advisor-composer-wrap">{notice && <p className="advisor-notice" role="alert">{notice}</p>}<form className="advisor-composer" onSubmit={onSubmit}><textarea aria-label="शेतीविषयक प्रश्न" placeholder={category === 'price' ? 'कापसाचा बाजारभाव विचारा…' : remaining ? 'तुमचा प्रश्न इथे लिहा…' : 'या तासातील १० प्रश्न पूर्ण झाले'} value={draft} onChange={event => setDraft(event.target.value)} rows={2} maxLength={1200} disabled={blocked} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(); } }} /><div className="advisor-composer-controls"><button type="button" className="advisor-mic" aria-label="आवाजाने प्रश्न विचारा" aria-pressed={listening} onClick={startVoice} disabled={blocked}>{listening ? '●' : '🎙'}</button><select className="advisor-category" aria-label="प्रश्नाचा प्रकार" value={category} onChange={event => setCategory(event.target.value as Category)} disabled={busy}><option value="price">किंमत माहिती</option><option value="other">इतर माहिती</option></select><button className="advisor-send" type="submit" aria-label="प्रश्न पाठवा" disabled={blocked || !draft.trim()}>➤</button></div></form><small className="advisor-caption">{category === 'price' ? 'किंमत माहिती: आपल्या कापूस डेटासेटमधून उत्तर' : 'इतर माहिती: या तासात ' + remaining + '/10 प्रश्न शिल्लक'}</small></div>
-    <nav className="ref-bottom-nav" aria-label="मुख्य नेव्हिगेशन"><button onClick={onCrops}>♧<small>पिके</small></button><button onClick={() => setCategory('price')}>▥<small>बाजार भाव</small></button><button className="active" aria-current="page">✦<small>सल्लागार</small></button><button onClick={onAccount}>▣<small>माझे खाते</small></button></nav>
+    <nav className="ref-bottom-nav" aria-label="मुख्य नेव्हिगेशन"><button onClick={onCrops}>♧<small>पिके</small></button><button onClick={onMarket}>▥<small>बाजार भाव</small></button><button className="active" aria-current="page">✦<small>सल्लागार</small></button><button onClick={onAccount}>▣<small>माझे खाते</small></button></nav>
   </section>;
 }

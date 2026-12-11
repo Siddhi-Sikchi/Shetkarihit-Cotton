@@ -4,10 +4,12 @@ import { FarmScreen, SuccessScreen, type FarmDraft, type PlotDraft, type Summary
 import { SummaryScreen } from './SummaryScreen';
 import { PikScreen, WelcomeAnimation } from './PikScreen';
 import { AdvisorScreen } from './AdvisorScreen';
+import { CottonForecastScreen, MarketBhavScreen } from './MarketScreens';
+import type { CottonMarketSeries } from './services/marketApi';
 import './onboarding.css';
 import './password.css';
 
-type Step = 'welcome' | 'connect' | 'signin' | 'otp' | 'profile' | 'farm' | 'farmEdit' | 'success' | 'greeting' | 'pik' | 'summary' | 'advisor';
+type Step = 'welcome' | 'connect' | 'signin' | 'otp' | 'profile' | 'farm' | 'farmEdit' | 'success' | 'greeting' | 'pik' | 'summary' | 'advisor' | 'market' | 'forecast';
 type Plot = PlotDraft;
 type Me = SummaryData;
 type Location = { lgd_code: number; name: string; name_local: string | null };
@@ -41,6 +43,7 @@ export default function App() {
   const [loadingVillages, setLoadingVillages] = useState(false);
   const [localDemo, setLocalDemo] = useState(false);
   const [restoringSession, setRestoringSession] = useState(true);
+  const [marketSelection, setMarketSelection] = useState<CottonMarketSeries | null>(null);
 
   function go(next: Step) {
     if (window.history.state?.onboardingStep !== next) {
@@ -59,7 +62,7 @@ export default function App() {
   useEffect(() => {
     const onBack = (event: PopStateEvent) => {
       const next = event.state?.onboardingStep as Step | undefined;
-      if (!next || (!me && ['profile', 'farm', 'farmEdit', 'success', 'greeting', 'pik', 'summary', 'advisor'].includes(next))) {
+      if (!next || (!me && ['profile', 'farm', 'farmEdit', 'success', 'greeting', 'pik', 'summary', 'advisor', 'market', 'forecast'].includes(next))) {
         replaceStep('welcome');
       } else {
         setStep(next);
@@ -136,8 +139,8 @@ export default function App() {
   if (restoringSession) return <div className="onboarding"><WelcomeAnimation name="शेतकरी बंधूंनो" startup /></div>;
   return <div className="onboarding">
     {step === 'welcome' ? <main className="ob-welcome"><div className="ob-welcome-photo" /><div className="ob-badge">✦ महाराष्ट्र डिजिटल कृषी सेवा</div><div className="ob-brand"><div className="ob-logo">♧</div><h1>शेतकरी हित</h1><strong>स्मार्ट शेती, योग्य निर्णय</strong><p>नमस्कार शेतकरी बंधूंनो! आपले सहर्ष स्वागत आहे.</p></div><div className="ob-welcome-bottom"><button className="ob-primary" onClick={() => { setError(''); go('connect'); }}>नवीन नोंदणी करा →</button><button className="ob-welcome-signin" onClick={() => { setError(''); go('signin'); }}>आधीच खाते आहे? साइन इन करा</button><small>१००% मोफत व सुरक्षित • डिजिटल कृषी सेवा</small></div></main> : <>
-      {!['advisor', 'summary', 'pik', 'greeting'].includes(step) && <header className="ob-header"><button className="ob-back" type="button" aria-label="मागील पान" onClick={() => window.history.back()}>←</button><span className="ob-header-logo">♧</span><div><b>शेतकरी हित</b><small>महाराष्ट्र डिजिटल कृषी सेवा</small></div></header>}
-      <main className={step === 'advisor' ? 'ob-main ob-main-advisor' : step === 'summary' ? 'ob-main ob-main-summary' : step === 'pik' ? 'ob-main ob-main-pik' : step === 'greeting' ? 'ob-main ob-main-greeting' : 'ob-main'}>{!['advisor', 'summary', 'pik', 'greeting', 'farmEdit'].includes(step) && <div className="ob-trust">✓ सुरक्षित शेतकरी नोंदणी</div>}
+      {!['advisor', 'summary', 'pik', 'greeting', 'market', 'forecast'].includes(step) && <header className="ob-header"><button className="ob-back" type="button" aria-label="मागील पान" onClick={() => window.history.back()}>←</button><span className="ob-header-logo">♧</span><div><b>शेतकरी हित</b><small>महाराष्ट्र डिजिटल कृषी सेवा</small></div></header>}
+      <main className={step === 'advisor' ? 'ob-main ob-main-advisor' : step === 'summary' ? 'ob-main ob-main-summary' : step === 'pik' ? 'ob-main ob-main-pik' : step === 'greeting' ? 'ob-main ob-main-greeting' : ['market', 'forecast'].includes(step) ? 'ob-main ob-main-market' : 'ob-main'}>{!['advisor', 'summary', 'pik', 'greeting', 'farmEdit', 'market', 'forecast'].includes(step) && <div className="ob-trust">✓ सुरक्षित शेतकरी नोंदणी</div>}
         {step === 'connect' && <><h2>नवीन शेतकरी नोंदणी</h2><p className="ob-sub">सुरुवात करण्यासाठी आपला मोबाईल क्रमांक पडताळा.</p><form className="ob-card ob-stack" onSubmit={startOtp}><Field label="मोबाईल क्रमांक *"><div className="ob-phone"><span>+91</span><input inputMode="numeric" autoComplete="tel-national" placeholder="9876543210" value={mobile} onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))} required /></div></Field>{errorNode}<button className="ob-primary" disabled={busy}>{busy ? 'कृपया थांबा…' : 'ओटीपी पाठवा →'}</button><button type="button" className="ob-link" onClick={() => { setError(''); go('signin'); }}>आधीच खाते आहे? साइन इन करा</button></form></>}
         {step === 'signin' && <><h2>साइन इन करा</h2><p className="ob-sub">तुमचे खाते असल्यास मोबाईल क्रमांक वापरा.</p><form className="ob-card ob-stack" onSubmit={login}><Field label="मोबाईल क्रमांक *"><div className="ob-phone"><span>+91</span><input inputMode="numeric" autoComplete="tel-national" placeholder="9876543210" value={mobile} onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))} required /></div></Field><button type="button" className="ob-primary" disabled={busy} onClick={() => startOtp(undefined, 'signin')}>{busy ? 'कृपया थांबा…' : 'ओटीपीने साइन इन करा →'}</button><Field label="पासवर्डने साइन इन करा"><PasswordInput autoComplete="current-password" value={loginPassword} onChange={setLoginPassword} placeholder="पासवर्ड" /></Field>{errorNode}<button className="ob-secondary" disabled={busy || !loginPassword}>पासवर्डने साइन इन करा</button><button type="button" className="ob-link" onClick={() => { setError(''); go('connect'); }}>नवीन नोंदणी करा</button></form></>}
         {step === 'otp' && <><h2>मोबाईल क्रमांक पडताळणी</h2><div className="ob-card ob-stack"><div className="ob-mobile-line"><span>☎</span><div><small>{developmentOtp ? 'स्थानिक चाचणी क्रमांक' : 'ओटीपी पाठवला आहे'}</small><b>{msisdn}</b></div><button onClick={() => window.history.back()}>बदला</button></div><p>{developmentOtp ? 'चाचणी ओटीपी 123456 खाली भरा. या चाचणीत SMS पाठवला जात नाही.' : 'आम्ही पाठवलेला ६ अंकी संकेतशब्द खाली भरा.'}</p><form className="ob-stack" onSubmit={verify}><input className="ob-otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="••••••" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} required /><div className="ob-resend"><span>पुन्हा पाठवा {seconds > 0 && `(${seconds}s)`}</span><button type="button" disabled={seconds > 0 || busy} onClick={() => startOtp(undefined, otpMode)}>पुन्हा पाठवा</button></div>{errorNode}<button className="ob-primary" disabled={busy || code.length !== 6}>पडताळणी करा आणि पुढे जा →</button></form></div><div className="ob-note">🔒 तुमचा मोबाईल क्रमांक सुरक्षितपणे पडताळला जातो.</div></>}
@@ -145,9 +148,11 @@ export default function App() {
         {(step === 'farm' || step === 'farmEdit') && <FarmScreen farm={farm} setFarm={setFarm} plots={plots} setPlots={setPlots} onSave={saveFarm} busy={busy} error={error} saved={Boolean(me?.farm) && step !== 'farmEdit'} editing={step === 'farmEdit'} />}
         {step === 'success' && <SuccessScreen me={me} localDemo={localDemo} onContinue={() => go('pik')} />}
         {step === 'greeting' && <WelcomeAnimation name={me?.profile?.full_name?.trim().split(/\s+/)[0] || me?.profile?.first_name || 'शेतकरी'} />}
-        {step === 'pik' && <PikScreen me={me} onAdvisor={() => go('advisor')} onAccount={() => go('summary')} />}
-        {step === 'summary' && <SummaryScreen me={me} onCrops={() => go('pik')} onAdvisor={() => go('advisor')} onEditProfile={() => go('profile')} onEditFarm={() => { setError(''); go('farmEdit'); }} onRefresh={refresh} onLogout={() => void logout()} />}
-        {step === 'advisor' && <AdvisorScreen language={me?.profile?.preferred_language || 'mr'} onCrops={() => go('pik')} onAccount={() => go('summary')} />}
+        {step === 'pik' && <PikScreen me={me} onAdvisor={() => go('advisor')} onMarket={() => go('market')} onAccount={() => go('summary')} />}
+        {step === 'summary' && <SummaryScreen me={me} onCrops={() => go('pik')} onMarket={() => go('market')} onAdvisor={() => go('advisor')} onEditProfile={() => go('profile')} onEditFarm={() => { setError(''); go('farmEdit'); }} onRefresh={refresh} onLogout={() => void logout()} />}
+        {step === 'advisor' && <AdvisorScreen language={me?.profile?.preferred_language || 'mr'} onCrops={() => go('pik')} onMarket={() => go('market')} onAccount={() => go('summary')} />}
+        {step === 'market' && <MarketBhavScreen me={me} onCrops={() => go('pik')} onMarket={() => go('market')} onAdvisor={() => go('advisor')} onAccount={() => go('summary')} onForecast={(series) => { setMarketSelection(series); go('forecast'); }} />}
+        {step === 'forecast' && <CottonForecastScreen me={me} initialSeries={marketSelection} onCrops={() => go('pik')} onMarket={() => go('market')} onAdvisor={() => go('advisor')} onAccount={() => go('summary')} />}
       </main></>}
   </div>;
 }

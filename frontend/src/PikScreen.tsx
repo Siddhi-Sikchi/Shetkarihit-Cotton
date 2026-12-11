@@ -4,6 +4,7 @@ import './pik.css';
 type Props = {
   me: SummaryData | null;
   onAdvisor: () => void;
+  onMarket: () => void;
   onAccount: () => void;
 };
 
@@ -21,7 +22,7 @@ export function WelcomeAnimation({ name, startup = false }: { name: string; star
   </section>;
 }
 
-export function PikScreen({ me, onAdvisor, onAccount }: Props) {
+export function PikScreen({ me, onAdvisor, onMarket, onAccount }: Props) {
   const name = me?.profile?.full_name?.trim().split(/\s+/)[0] || me?.profile?.first_name || 'शेतकरी';
   const plots = me?.plots || [];
   const cropCount = new Set(plots.map(plot => plot.crop_name).filter(Boolean)).size;
@@ -36,6 +37,6 @@ export function PikScreen({ me, onAdvisor, onAccount }: Props) {
       {plots.length ? <div className="pik-plot-list">{plots.map((plot, index) => <article className="pik-plot-card" key={index}><div className="pik-plot-icon"><Icon name="psychiatry" /></div><div className="pik-plot-details"><small>{plot.plot_name || `प्लॉट ${index + 1}`}</small><h3>{plot.crop_name || 'पीक नोंदवलेले नाही'}</h3><p>{Number(plot.area_acres).toLocaleString('mr-IN', { maximumFractionDigits: 1 })} एकर{plot.variety ? ` • ${plot.variety}` : ''}</p></div><button type="button" onClick={onAdvisor} aria-label={`${plot.crop_name || 'पीक'} बाबत सल्ला विचारा`}><Icon name="arrow_forward" /></button></article>)}</div> : <div className="pik-empty"><Icon name="potted_plant" /><h3>अजून पिकांची नोंद नाही</h3><p>तुमच्या खात्यात शेतीची माहिती जतन झाल्यावर पिके येथे दिसतील.</p></div>}
       <section className="pik-advice-card"><div className="pik-advice-icon"><Icon name="support_agent" /></div><div><h2>शेतीविषयक प्रश्न आहेत?</h2><p>पिकांची काळजी किंवा कापसाचा बाजारभाव याबद्दल सल्लागाराला विचारा.</p></div><button type="button" onClick={onAdvisor}>सल्लागाराला विचारा <Icon name="arrow_forward" /></button></section>
     </div>
-    <nav className="summary-bottom-nav" aria-label="मुख्य नेव्हिगेशन"><div className="summary-nav-status"><Icon name="verified" /> शेतकरी हित डिजिटल कृषी सेवा</div><div className="summary-nav-items"><button className="active" aria-current="page"><Icon name="potted_plant" /><small>पिके</small></button><button type="button" onClick={onAdvisor}><Icon name="monitoring" /><small>बाजार भाव</small></button><button type="button" onClick={onAdvisor}><Icon name="support_agent" /><small>सल्लागार</small></button><button type="button" onClick={onAccount}><Icon name="badge" /><small>माझे खाते</small></button></div></nav>
+    <nav className="summary-bottom-nav" aria-label="मुख्य नेव्हिगेशन"><div className="summary-nav-status"><Icon name="verified" /> शेतकरी हित डिजिटल कृषी सेवा</div><div className="summary-nav-items"><button className="active" aria-current="page"><Icon name="potted_plant" /><small>पिके</small></button><button type="button" onClick={onMarket}><Icon name="monitoring" /><small>बाजार भाव</small></button><button type="button" onClick={onAdvisor}><Icon name="support_agent" /><small>सल्लागार</small></button><button type="button" onClick={onAccount}><Icon name="badge" /><small>माझे खाते</small></button></div></nav>
   </section>;
 }

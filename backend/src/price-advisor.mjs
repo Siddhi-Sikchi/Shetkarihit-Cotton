@@ -1,21 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
-
-const require = createRequire(import.meta.url);
-const core = require('../../models/cotton/daily_forecasting/src/core.js');
-const dataFile = fileURLToPath(new URL('../../frontend/public/models/cotton/daily_market_prices.csv', import.meta.url));
-const modelFile = fileURLToPath(new URL('../../frontend/public/models/cotton/cotton_daily_forecast_model.json', import.meta.url));
-let cached;
-
-function runtime() {
-  if (!cached) {
-    const records = core.loadPrepared(dataFile).filter(row => String(row.verified) === '1');
-    const model = JSON.parse(readFileSync(modelFile, 'utf8'));
-    cached = { records, model, districts: [...new Set(records.map(row => row.district))] };
-  }
-  return cached;
-}
+import { marketRuntime, predictMarket } from './cotton-market.mjs';
 
 const aliases = {
   Akola: ['अकोला'], Amravati: ['अमरावती'], Buldhana: ['बुलढाणा'], Jalgaon: ['जळगाव'],
@@ -26,6 +9,10 @@ const normalize = value => String(value || '').toLocaleLowerCase().normalize('NF
 const contains = (text, phrase) => ` ${normalize(text)} `.includes(` ${normalize(phrase)} `);
 const money = value => `₹${Math.round(value).toLocaleString('en-IN')}`;
 const isMarathi = text => /[\u0900-\u097f]/.test(text);
+const marketMentioned = (question, name, district) => contains(question, name) ||
+  (name.startsWith('APMC ') && normalize(name.slice(5)) !== normalize(district) && contains(question, name.slice(5)));
+const findNamedMarket = (question, rows) => rows.find(row => contains(question, row.market))
+  || rows.find(row => marketMentioned(question, row.market, row.district));
 
 export function isPriceQuestion(question) {
   // Farm input application rates belong to the general advisor, not the
@@ -38,12 +25,12 @@ export function isPriceQuestion(question) {
 }
 
 const forecastWords = /\b(forecast|predict|prediction|tomorrow|next|future|week)\b|\b7\s*days?\b|अंदाज|पुढील|पुढचे|पुढच्या|उद्या|भविष्यात|७\s*दिवस|आठवड/i;
-function forecastAnswer(query, district, records, model, mr, asOf) {
+function forecastAnswer(query, district, records, mr, asOf) {
   const districtRows = records.filter(row => row.district === district);
   const newestDistrictDate = districtRows.reduce((date, row) => row.date > date ? row.date : date, '');
   const districtAge = Math.max(0, Math.floor((Date.parse(asOf + 'T00:00:00Z') - Date.parse(newestDistrictDate + 'T00:00:00Z')) / 86400000));
   const markets = [...new Set(districtRows.map(row => row.market))];
-  let market = markets.find(name => contains(query, name));
+  let market = markets.find(name => contains(query, name)) || markets.find(name => marketMentioned(query, name, district));
   if (!market && /\b(apmc|market|mandi)\b|बाजार समिती/i.test(query) && !/\bdistrict\b|जिल्हा/i.test(query)) {
     const shortMatches = markets.filter(name => name.startsWith('APMC ') && contains(query, name.slice(5)));
     if (shortMatches.length === 1) market = shortMatches[0];
@@ -75,24 +62,27 @@ function forecastAnswer(query, district, records, model, mr, asOf) {
     : 'The last verified price for ' + market + ' (' + variety + ') was ' + money(latest.modal_price) + ' per quintal on ' + latest.date + '. That is ' + ageDays + ' days old, so a reliable next-7-day forecast needs a newer verified market observation.', source: 'cotton-model', observationDate: latest.date };
   const horizon = /\b(30|month)\b|३०|महिना/.test(query) ? 30 : /\b(1|tomorrow)\b|१|उद्या/.test(query) ? 1 : 7;
   let prediction;
-  try { prediction = core.forecast(model, records, { district, market, variety, as_of: asOf }).find(row => row.horizon_days === horizon); }
+  try { prediction = predictMarket(records, { district, market, variety }, asOf).find(row => row.horizon_days === horizon); }
   catch { /* Report the lack of a usable forecast without guessing. */ }
   if (!prediction) return { text: mr ? 'या बाजारासाठी सध्या अंदाज तयार करता आला नाही.' : 'A forecast could not be computed for this market.', source: 'cotton-model' };
-  const pattern = prediction.market_pattern;
-  const patternText = horizon === 7 && pattern
-    ? (mr ? '\nबाजाराचा नमुना: मागील दोन वर्षांतील ' + pattern.sample_count + ' पडताळलेल्या ७-दिवस जोड्यांमध्ये मध्यम बदल ' + pattern.median_change_pct + '% होता.'
-      : '\nMarket pattern: across ' + pattern.sample_count + ' verified 7-day pairs from the last two years, median change was ' + pattern.median_change_pct + '%.')
-    : '';
-  const low = prediction.conservative_range_low || prediction.range_80_low;
-  const high = prediction.conservative_range_high || prediction.range_80_high;
+  const low = prediction.range_80_low;
+  const high = prediction.range_80_high;
+  const freshness = prediction.data_age_days ? (mr ? ` हा भाव ${prediction.data_age_days} दिवस जुना आहे.` : ` This observation is ${prediction.data_age_days} day${prediction.data_age_days === 1 ? '' : 's'} old.`) : '';
+  const source = latest.source === 'official' ? (mr ? 'अधिकृत AGMARKNET अहवाल' : 'official AGMARKNET report')
+    : latest.source === 'recent' ? (mr ? 'AGMARKNET बाजार अहवाल' : 'AGMARKNET market report')
+    : (mr ? 'पडताळलेला संग्रह' : 'verified archive');
+  const anchor = prediction.anchor_only ? (mr ? ' या अंदाजासाठी ताजा भाव आधार म्हणून वापरला आहे; मॉडेलची पडताळणी चूक लागू होत नाही.'
+    : ' The recent price is used as an anchor; model validation error does not apply.') : '';
+  const validation = prediction.validation_mape == null ? '' : (mr ? ` पडताळणीतील सरासरी चूक: ${prediction.validation_mape.toFixed(1)}%.`
+    : ` Overall validation mean error: ${prediction.validation_mape.toFixed(1)}%.`);
   return { text: mr
-    ? 'बाजार: ' + market + ' (' + variety + '), ' + district + '\n' + horizon + ' दिवसांनंतरची तारीख: ' + prediction.target_date + '\nअंदाज: ' + money(prediction.predicted_price) + ' प्रति क्विंटल\nऐतिहासिक चुकांवर आधारित विस्तृत पट्टा: ' + money(low) + '–' + money(high) + '\nआधार: ' + prediction.latest_price_date + ' रोजी पडताळलेला भाव ' + money(prediction.latest_price) + '.' + patternText + '\nसर्व बाजारांवरील पडताळणीतील सरासरी चूक: ' + prediction.validation_mape.toFixed(1) + '%. हा हमीभाव नाही.'
-    : 'Market: ' + market + ' (' + variety + '), ' + district + '\n' + horizon + '-day target date: ' + prediction.target_date + '\nEstimate: ' + money(prediction.predicted_price) + ' per quintal\nBroad historical-error band: ' + money(low) + '–' + money(high) + '\nLast verified price: ' + money(prediction.latest_price) + ' on ' + prediction.latest_price_date + '.' + patternText + '\nOverall validation mean error: ' + prediction.validation_mape.toFixed(1) + '%. This is not a guaranteed price.',
+    ? 'बाजार: ' + market + ' (' + variety + '), ' + district + '\n' + horizon + ' दिवसांनंतरची तारीख: ' + prediction.target_date + '\nअंदाज: ' + money(prediction.predicted_price) + ' प्रति क्विंटल\n८०% संभाव्य पट्टा: ' + money(low) + '–' + money(high) + '\nआधार: ' + prediction.latest_price_date + ' रोजी ' + money(prediction.latest_price) + ' (' + source + ').' + freshness + anchor + validation + ' हा हमीभाव नाही.'
+    : 'Market: ' + market + ' (' + variety + '), ' + district + '\n' + horizon + '-day target date: ' + prediction.target_date + '\nEstimate: ' + money(prediction.predicted_price) + ' per quintal\n80% estimated range: ' + money(low) + '–' + money(high) + '\nLatest input: ' + money(prediction.latest_price) + ' on ' + prediction.latest_price_date + ' (' + source + ').' + freshness + anchor + validation + ' This is not a guaranteed price.',
     source: 'cotton-model', observationDate: prediction.latest_price_date, targetDate: prediction.target_date };
 }
 
-export function answerPrice(question, profileDistrict, history = [], asOf = new Date().toISOString().slice(0, 10)) {
-  const { records, model, districts } = runtime();
+export function answerPrice(question, profileDistrict, history = [], asOf = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())) {
+  const { records, districts } = marketRuntime(asOf);
   const mr = isMarathi(question);
   const previous = [...history].reverse().find(message => message.role === 'user')?.text || '';
   const followUp = forecastWords.test(previous) && !forecastWords.test(question) && !/\b(today|rate|price)\b|आज|भाव|किंमत|दर/i.test(question);
@@ -104,14 +94,17 @@ export function answerPrice(question, profileDistrict, history = [], asOf = new 
   if (/\b(soybean|onion|wheat|tur|maize)\b|सोयाबीन|कांदा|गहू|तूर|मका/i.test(question)) {
     return { text: mr ? 'या मॉडेलमध्ये फक्त कापसाचे पडताळलेले बाजारभाव आहेत. त्या पिकाचा दर उपलब्ध नाही.' : 'This model has verified cotton observations only. It cannot give a rate for that crop.', source: 'cotton-model' };
   }
+  const fullMarket = records.find(row => contains(query, row.market));
+  const marketDistricts = fullMarket ? [fullMarket.district] : [...new Set(records.filter(row => marketMentioned(query, row.market, row.district)).map(row => row.district))];
   const district = districts.find(name => [name, ...(aliases[name] || [])].some(alias => contains(query, alias)))
+    || (marketDistricts.length === 1 ? marketDistricts[0] : null)
     || districts.find(name => normalize(name) === normalize(profileDistrict));
   if (!district) {
     return { text: mr ? 'कापसाचा भाव कोणत्या जिल्ह्यासाठी हवा? जिल्ह्याचे नाव लिहा.' : 'Which district do you mean for cotton prices? Please name a district.', source: 'cotton-model' };
   }
-  if (wantsForecast) return forecastAnswer(query, district, records, model, mr, asOf);
+  if (wantsForecast) return forecastAnswer(query, district, records, mr, asOf);
   const districtRows = records.filter(row => row.district === district);
-  const namedMarket = districtRows.find(row => contains(query, row.market));
+  const namedMarket = findNamedMarket(query, districtRows);
   const rows = namedMarket ? districtRows.filter(row => row.market === namedMarket.market) : districtRows;
   const latestBySeries = new Map();
   for (const row of rows) {
@@ -121,7 +114,8 @@ export function answerPrice(question, profileDistrict, history = [], asOf = new 
   const latest = [...latestBySeries.values()].sort((a, b) => b.date.localeCompare(a.date) || b.modal_price - a.modal_price).slice(0, 3);
   if (!latest.length) return { text: mr ? 'या जिल्ह्याचा पडताळलेला भाव उपलब्ध नाही.' : 'No verified observation is available for this district.', source: 'cotton-model' };
   const latestDate = latest[0].date;
-  const examples = latest.map(row => row.market + ' (' + row.variety + ', ' + row.date + '): ' + money(row.modal_price)).join('\n');
+  const examples = latest.map(row => row.market + ' (' + row.variety + ', ' + row.date + '): ' + money(row.modal_price)
+    + ' [' + (row.source === 'official' ? 'AGMARKNET official' : row.source === 'recent' ? 'AGMARKNET report' : 'verified archive') + ']').join('\n');
   return { text: mr
     ? district + ' जिल्ह्यातील शेवटचे पडताळलेले कापूस भाव:\n' + examples + '\nप्रति क्विंटल. हे आजचे थेट दर नाहीत.'
     : 'Latest verified cotton observations in ' + district + ':\n' + examples + '\nPer quintal. These are historical observations, not live rates.', source: 'cotton-model', observationDate: latestDate };

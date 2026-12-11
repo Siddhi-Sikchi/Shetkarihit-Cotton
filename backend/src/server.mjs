@@ -2,6 +2,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { Pool } from 'pg';
 import { answerPrice, isPriceQuestion } from './price-advisor.mjs';
+import { forecastCottonMarket, listCottonMarketPrices, refreshCottonMarket } from './cotton-market.mjs';
 import { listMaharashtraLocations } from './locations.mjs';
 import { isCottonCrop, parseExpense } from './expense-ledger.mjs';
 import { askGemini } from './gemini-advisor.mjs';
@@ -167,6 +168,17 @@ async function handle(req, res) {
     return json(res, 200, { signedOut: true });
   }
   const user = await account(req);
+  if (url.pathname === '/api/market/prices' && req.method === 'GET') {
+    await refreshCottonMarket();
+    return json(res, 200, listCottonMarketPrices());
+  }
+  if (url.pathname === '/api/market/forecast' && req.method === 'GET') {
+    const selection = { district: url.searchParams.get('district'), market: url.searchParams.get('market'), variety: url.searchParams.get('variety') };
+    if (Object.values(selection).some(value => !value || value.length > 100)) throw fail(400, 'Choose a valid district, market, and variety.');
+    await refreshCottonMarket();
+    try { return json(res, 200, forecastCottonMarket(selection)); }
+    catch (error) { throw fail(422, error.message || 'Forecast unavailable for this market.'); }
+  }
   if (url.pathname === '/api/advisor' && req.method === 'DELETE') {
     const chatId = url.searchParams.get('chatId');
     if (chatId !== 'legacy' && !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(chatId || '')) throw fail(400, 'Invalid chat');
@@ -217,7 +229,7 @@ async function handle(req, res) {
         : await db.query('select role,text from public.advisor_messages where account_id=$1 and chat_id=$2 order by created_at desc limit 6', [user.id, chatId]);
       const history = past.rows.reverse();
       const answer = kind === 'price'
-        ? answerPrice(question, context.district, history)
+        ? (await refreshCottonMarket(), answerPrice(question, context.district, history))
         : await askGemini({ question: question.trim(), history, profile: context });
       await db.query('insert into public.advisor_messages(account_id,chat_id,role,text,source) values($1,$2,$3,$4,$5),($1,$2,$6,$7,$8)',
         [user.id, chatId, 'user', question.trim(), 'farmer', 'model', answer.text, answer.source]);
