@@ -11,7 +11,7 @@ describe('API responses', () => {
 
   it('handles a non-JSON Vite proxy error', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>Proxy error</html>', { status: 500, headers: { 'Content-Type': 'text/html' } })));
-    await expect(api('/login', 'POST', {})).rejects.toThrow('Backend server is unavailable or misconfigured');
+    await expect(api('/login', 'POST', {})).rejects.toThrow('Connect the website\'s /api route to the backend');
   });
 
   it('shows a JSON error from the backend', async () => {

@@ -22,6 +22,8 @@ For a 7-day cotton prediction, the advisor asks for the market and variety, then
 
 The server listens on port 3001 by default. Vite proxies `/api` to that port. Production hosting must route `/api` to the server under the frontend's origin, set `FRONTEND_ORIGIN` to that origin, and use HTTPS with `COOKIE_SECURE=true` (the default). Sign-up OTP and password login issue a signed HS256 JWT in a 30-day HttpOnly cookie; the frontend restores the last login through `/api/me`. Production also stores a hash of the JWT ID in `app_sessions` for logout and revocation. The JWT signing key derives from `OTP_PEPPER`, or you can set a separate `JWT_SECRET` of at least 32 characters. Keep signing secrets stable across restarts. Local development stores its signing secret in the ignored `.local-dev-data.json`. HMAC hashes of OTPs and salted scrypt password hashes remain server-only.
 
+For the current CloudFront frontend, use the [CloudFront API routing guide](../docs/cloudfront-api.md).
+
 **Existing accounts:** Users registered with Supabase Auth have no `app_accounts` password record. After OTP verification, the backend links a profile whose stored mobile matches exactly one existing profile and preserves its farms and plots. If multiple profiles share a mobile, it refuses the link. Existing Supabase passwords cannot be validated by this backend; those users sign in with OTP. Keep the original Auth data until the migration is reviewed.
 
 **Scope:** The new reference-based onboarding and summary screens use this API. The older dashboard modules remain in the repository but are not routed from the new app; they still use Supabase Data API and must be ported to backend endpoints before re-enabling them.

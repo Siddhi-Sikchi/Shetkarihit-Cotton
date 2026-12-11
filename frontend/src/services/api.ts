@@ -14,7 +14,10 @@ export async function api<T>(path: string, method = 'GET', payload?: unknown): P
 
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.toLowerCase().includes('application/json')) {
-    throw new Error('Backend server is unavailable or misconfigured. Please check the API connection.');
+    if (contentType.toLowerCase().includes('text/html')) {
+      throw new Error(`This website is returning a page for /api${path} instead of a backend response. Connect the website's /api route to the backend.`);
+    }
+    throw new Error(`The backend returned an unexpected response for /api${path} (HTTP ${response.status}).`);
   }
 
   let data: unknown;
